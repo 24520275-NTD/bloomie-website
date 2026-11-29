@@ -114,6 +114,16 @@ export default function BloomieHome({ products, productError }: { products: Prod
           </div>
         </section>
 
+        <section id="hoc-lieu" className={`${sectionWidth} pb-12 md:pb-16`} aria-labelledby="learning-heading">
+          <div className="flex flex-wrap items-center justify-between gap-4 rounded-3xl bg-[#e8f1dd] px-6 py-5">
+            <div>
+              <h2 id="learning-heading" className="font-display text-xl font-bold">Học liệu đi kèm</h2>
+              <p className="mt-1 leading-7 text-[#496259]">Nhập mã trên sản phẩm để mở bộ học liệu của bé.</p>
+            </div>
+            <Link href="/hoc-lieu" className={primaryButton}>Mở học liệu</Link>
+          </div>
+        </section>
+
         <section id="faq" className={`${sectionWidth} pb-12 md:pb-16`} aria-labelledby="faq-heading">
           <h2 id="faq-heading" className="mb-6 font-display text-3xl font-bold tracking-tight md:text-4xl">Ba mẹ thường hỏi</h2>
           <div className="grid gap-3">
@@ -126,7 +136,7 @@ export default function BloomieHome({ products, productError }: { products: Prod
           </div>
         </section>
 
-        <section className={`${sectionWidth} pb-12 md:pb-16`} aria-labelledby="creator-heading">
+        <section id="creator" className={`${sectionWidth} pb-12 md:pb-16`} aria-labelledby="creator-heading">
           <div className="flex flex-wrap items-center justify-between gap-4 rounded-3xl border border-[#dce8d8] px-6 py-5">
             <div>
               <h2 id="creator-heading" className="font-display text-xl font-bold">Cộng tác cùng Bloomie</h2>

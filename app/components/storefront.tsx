@@ -10,10 +10,10 @@ import "../home.css";
 
 const navigation = [
   ["Sản phẩm", "#san-pham"],
-  ["Cẩm nang", "/cam-nang"],
-  ["Về Bloomie", "/ve-bloomie"],
-  ["Học liệu", "/hoc-lieu"],
-  ["Creator", "/creator/dang-ky"],
+  ["Cẩm nang", "#cam-nang"],
+  ["Về Bloomie", "#loi-ich"],
+  ["Học liệu", "#hoc-lieu"],
+  ["Creator", "#creator"],
 ] as const;
 
 export default function Storefront({
@@ -35,7 +35,7 @@ export default function Storefront({
   );
   function homeLink(href: string) {
     if (home || !href.startsWith("#")) return href;
-    return href === "#san-pham" ? "/san-pham" : "/" + href;
+    return "/" + href;
   }
 
   return (
