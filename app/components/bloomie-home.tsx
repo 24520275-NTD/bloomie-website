@@ -212,25 +212,25 @@ export default function BloomieHome({
                   >
                     <Link
                       href={`/san-pham/${encodeURIComponent(product.id)}`}
-                      className="block overflow-hidden rounded-[24px] bg-[#e8f1dd]"
+                      className="block"
                     >
                       {product.image?.startsWith("/") &&
                         !product.image.startsWith("//") && (
-                          <div className="relative aspect-[4/3] max-h-56 lg:aspect-auto lg:h-[clamp(9rem,calc(100svh_-_24rem),min(26rem,27vw))] lg:max-h-none">
+                          <div className="relative aspect-[4/3] max-h-56 overflow-hidden rounded-[24px] bg-[#e8f1dd] lg:aspect-auto lg:h-[clamp(9rem,calc(100svh_-_24rem),min(26rem,27vw))] lg:max-h-none">
                             <Image
                               src={product.image}
-                              alt={product.name}
+                              alt=""
                               fill
                               sizes="(max-width: 767px) 90vw, 33vw"
                               className="object-contain p-3"
                             />
                           </div>
                         )}
-                      <h3 className="px-4 py-3 font-display text-xl font-bold">
+                      <h3 className="px-4 pt-3 font-display text-xl font-bold">
                         {product.name}
                       </h3>
                     </Link>
-                    <div className="flex flex-1 flex-col justify-between px-4 py-3">
+                    <div className="flex flex-1 flex-col justify-between px-4 pt-1 pb-3">
                       <p className="font-semibold">
                         {product.price_vnd === null
                           ? "Giá đang cập nhật"
