@@ -39,7 +39,7 @@ export default function BloomieHome({ products, productError }: { products: Prod
     <Storefront home productIds={productError ? undefined : products.map(({ id }) => id)}>
       <main id="top">
         <section className={`${sectionWidth} grid items-center gap-8 py-12 md:py-16 lg:min-h-[calc(100svh-4.5625rem)] lg:max-w-[1360px] lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] lg:gap-[5%] lg:py-[clamp(1.5rem,5svh,4rem)]`}>
-          <div className="min-w-0 [container-type:inline-size] lg:translate-x-6">
+          <div className="min-w-0 [container-type:inline-size] lg:translate-x-12">
             <div className="mb-4">
               <span aria-hidden="true" className="relative ml-1 grid size-12 place-items-center text-[#f58220]">
                 <span className="absolute size-6 rounded-full bg-[#ffe4bc]" />
@@ -53,12 +53,12 @@ export default function BloomieHome({ products, productError }: { products: Prod
                 Cùng học hỏi, cùng lớn lên
               </p>
             </div>
-            <h1 className="max-w-xl font-display text-[length:clamp(1.625rem,11.3cqi,4.25rem)] leading-[1.06] font-bold tracking-[-.045em] text-[#1f3d33]">
+            <h1 className="max-w-xl font-display text-[length:clamp(1.625rem,11.3cqi,4.25rem)] leading-[1.06] font-bold tracking-[-.045em] text-[#1f3d33] lg:text-[length:clamp(1.625rem,11.8cqi,4.5rem)]">
               <span className="block">Mỗi bé một nhịp,</span>{" "}
               <span className="block text-[#245c45]">Con lớn cùng</span>{" "}
               <span className="block text-[1.56em] leading-[.98] text-[#245c45]">Bloomie</span>
             </h1>
-            <p className="mt-6 max-w-lg text-lg leading-8 text-[#496259] lg:max-w-xl lg:text-xl">
+            <p className="mt-6 max-w-lg text-lg leading-8 text-[#496259] lg:max-w-xl lg:text-[1.3125rem]">
               Bloomie làm học cụ giúp ba mẹ luyện ngôn ngữ, tư duy và đôi tay cùng con ngay tại nhà, mỗi ngày một chút.
             </p>
             <div className="mt-7 grid gap-3 sm:flex sm:flex-wrap">
