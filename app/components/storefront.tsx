@@ -10,8 +10,8 @@ import "../home.css";
 
 const navigation = [
   ["Sản phẩm", "#san-pham"],
-  ["Cẩm nang", "#danh-muc"],
-  ["Vì sao chọn Bloomie", "#loi-ich"],
+  ["Cẩm nang", "/cam-nang"],
+  ["Về Bloomie", "/ve-bloomie"],
   ["Học liệu", "/hoc-lieu"],
   ["Creator", "/creator/dang-ky"],
 ] as const;
@@ -180,7 +180,7 @@ export default function Storefront({
                 [
                   "Khám phá",
                   [
-                    ["Danh mục", "#danh-muc"],
+                    ["Cẩm nang", "/cam-nang"],
                     ["Sản phẩm", "/san-pham"],
                   ],
                 ],
