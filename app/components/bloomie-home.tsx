@@ -4,8 +4,15 @@ import learningPhoto from "../../public/assets/bo-dung-cu-hoc-tap.png";
 import { featuredHandbookArticles } from "../lib/cam-nang";
 import type { Product } from "../lib/products";
 import AddToCart from "./add-to-cart";
+import { Icon } from "./bloomie-icon";
 import HandbookCards from "./handbook-cards";
 import Storefront from "./storefront";
+
+const heroThemes = [
+  { label: "Học liệu", icon: "book" },
+  { label: "Sáng tạo", icon: "pencil" },
+  { label: "Trải nghiệm", icon: "spark" },
+] as const;
 
 const productSkills = new Map([
   ["bo-oc-van", "Tập cầm, nắm và xoay."],
@@ -46,15 +53,27 @@ export default function BloomieHome({ products, productError }: { products: Prod
               <Link href="/cam-nang" className={secondaryButton}>Đọc cẩm nang</Link>
             </div>
           </div>
-          <div className="rounded-[32px] bg-[#e8f1dd] p-3 sm:p-4">
+          <figure className="rounded-[32px] bg-[#e8f1dd] p-4 shadow-[0_12px_28px_rgba(31,61,51,.08)] sm:p-5 lg:p-6">
             <Image
               src={learningPhoto}
               alt="Bộ dụng cụ học tập với bảng màu, thẻ học, bút chì và khối gỗ"
-              sizes="(max-width: 1023px) 90vw, (min-width: 1360px) 650px, 51vw"
+              sizes="(max-width: 1023px) 90vw, (min-width: 1360px) 635px, 50vw"
               preload
-              className="aspect-[3/2] w-full rounded-[24px] object-cover"
+              className="aspect-[3/2] w-full rounded-[22px] object-cover"
             />
-          </div>
+            <figcaption className="mt-4 sm:mt-5">
+              <p className="font-display text-xl leading-tight font-bold text-[#245c45] sm:text-2xl">Mỗi ngày một khám phá</p>
+              <p className="mt-1 leading-6 text-[#496259]">Chơi vui, học thật, đồng hành cùng Bloomie</p>
+              <ul className="mt-3 flex flex-wrap gap-2">
+                {heroThemes.map(({ label, icon }) => (
+                  <li key={label} className="inline-flex items-center gap-1.5 rounded-full bg-white px-3 py-1.5 text-xs font-semibold text-[#245c45] sm:text-sm">
+                    <Icon name={icon} className="size-3.5 shrink-0" />
+                    {label}
+                  </li>
+                ))}
+              </ul>
+            </figcaption>
+          </figure>
         </section>
 
         <section id="san-pham" className="bg-[#e8f1dd] py-12 md:py-16" aria-labelledby="products-heading">
