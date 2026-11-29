@@ -7,12 +7,6 @@ import AddToCart from "./add-to-cart";
 import HandbookCards from "./handbook-cards";
 import Storefront from "./storefront";
 
-const heroProducts = [
-  { image: "/product-gallery/bo-oc-van-1.png", name: "Bộ ốc vặn Bàn Tay Khéo" },
-  { image: "/product-gallery/ghep-hinh-logic-1.png", name: "Bộ ghép hình Tìm Bạn Đôi" },
-  { image: "/product-gallery/the-tu-vung-1.png", name: "Bộ Thẻ Từ Vựng Bé Vui Trò Chuyện" },
-];
-
 const productSkills = new Map([
   ["bo-oc-van", "Tập cầm, nắm và xoay."],
   ["ghep-hinh-logic", "Tìm và ghép những hình liên quan."],
@@ -36,11 +30,13 @@ export default function BloomieHome({ products, productError }: { products: Prod
   return (
     <Storefront home productIds={productError ? undefined : products.map(({ id }) => id)}>
       <main id="top">
-        <section className={`${sectionWidth} grid items-center gap-8 py-12 md:py-16 lg:grid-cols-[.9fr_1.1fr] lg:gap-14 lg:py-20`}>
-          <div>
+        <section className={`${sectionWidth} grid items-center gap-8 py-12 md:py-16 lg:min-h-[calc(100svh-4.5625rem)] lg:grid-cols-[.9fr_1.1fr] lg:gap-14 lg:py-[clamp(1.5rem,5svh,4rem)]`}>
+          <div className="min-w-0 [container-type:inline-size]">
             <p className="mb-4 text-sm font-semibold text-[#245c45]">Học cụ cho bé 3–5 tuổi</p>
-            <h1 className="max-w-xl font-display text-[clamp(2.65rem,5.7vw,4.65rem)] leading-[1.06] font-bold tracking-[-.045em] text-[#1f3d33]">
-              Mỗi bé một nhịp, <span className="text-[#245c45]">Con lớn cùng Bloomie</span>
+            <h1 className="max-w-xl font-display text-[length:clamp(1.625rem,11.3cqi,4.25rem)] leading-[1.06] font-bold tracking-[-.045em] text-[#1f3d33]">
+              <span className="block">Mỗi bé một nhịp,</span>{" "}
+              <span className="block text-[#245c45]">Con lớn cùng</span>{" "}
+              <span className="block text-[1.56em] leading-[.98] text-[#245c45]">Bloomie</span>
             </h1>
             <p className="mt-6 max-w-lg text-lg leading-8 text-[#496259]">
               Bloomie làm học cụ giúp ba mẹ luyện ngôn ngữ, tư duy và đôi tay cùng con ngay tại nhà, mỗi ngày một chút.
@@ -50,12 +46,14 @@ export default function BloomieHome({ products, productError }: { products: Prod
               <Link href="/cam-nang" className={secondaryButton}>Đọc cẩm nang</Link>
             </div>
           </div>
-          <div className="grid grid-cols-[2fr_1fr] gap-2 rounded-[32px] bg-[#e8f1dd] p-3 sm:gap-3 sm:p-4">
-            {heroProducts.map(({ image, name }, index) => (
-              <div key={image} className={`relative aspect-square overflow-hidden rounded-2xl bg-white ${index === 0 ? "row-span-2 h-full" : ""}`}>
-                <Image src={image} alt={name} fill sizes={index === 0 ? "(max-width: 1023px) 60vw, 365px" : "(max-width: 1023px) 29vw, 170px"} preload={index === 0} className="object-contain" />
-              </div>
-            ))}
+          <div className="rounded-[32px] bg-[#e8f1dd] p-3 sm:p-4">
+            <Image
+              src={learningPhoto}
+              alt="Bộ dụng cụ học tập với bảng màu, thẻ học, bút chì và khối gỗ"
+              sizes="(max-width: 1023px) 90vw, 550px"
+              preload
+              className="aspect-[3/2] w-full rounded-[24px] object-cover"
+            />
           </div>
         </section>
 
