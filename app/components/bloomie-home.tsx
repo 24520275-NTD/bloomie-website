@@ -38,7 +38,7 @@ export default function BloomieHome({ products, productError }: { products: Prod
   return (
     <Storefront home productIds={productError ? undefined : products.map(({ id }) => id)}>
       <main id="top">
-        <section className={`${sectionWidth} grid items-center gap-8 py-12 md:py-16 lg:min-h-[calc(100svh-4.5625rem)] lg:max-w-[1360px] lg:grid-cols-[.9fr_1.1fr] lg:gap-14 lg:py-[clamp(1.5rem,5svh,4rem)]`}>
+        <section className={`${sectionWidth} grid items-center gap-8 py-12 md:py-16 lg:min-h-[calc(100svh-4.5625rem)] lg:max-w-[1360px] lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] lg:gap-[5%] lg:py-[clamp(1.5rem,5svh,4rem)]`}>
           <div className="min-w-0 [container-type:inline-size]">
             <div className="mb-4">
               <span aria-hidden="true" className="relative ml-1 grid size-12 place-items-center text-[#f58220]">
@@ -66,13 +66,13 @@ export default function BloomieHome({ products, productError }: { products: Prod
               <Link href="/cam-nang" className={secondaryButton}>Đọc cẩm nang</Link>
             </div>
           </div>
-          <figure className="w-full max-w-[555px] justify-self-center rounded-[32px] bg-[#e8f1dd] p-4 shadow-[0_12px_28px_rgba(31,61,51,.08)] sm:p-5">
+          <figure className="w-full max-w-[555px] justify-self-center lg:justify-self-end rounded-[32px] bg-[#e8f1dd] p-4 shadow-[0_12px_28px_rgba(31,61,51,.08)] sm:p-5">
             <Image
               src={learningPhoto}
               alt="Bộ dụng cụ học tập với bảng màu, thẻ học, bút chì và khối gỗ"
-              sizes="(max-width: 639px) 88vw, (max-width: 1023px) 515px, (max-width: 1199px) 48vw, 515px"
+              sizes="(max-width: 639px) 88vw, (max-width: 1023px) 515px, (max-width: 1359px) 38vw, 455px"
               preload
-              className="aspect-[3/2] w-full rounded-[22px] object-cover"
+              className="aspect-[3/2] w-full rounded-[22px] object-cover lg:aspect-[4/3]"
             />
             <figcaption className="mt-4 sm:mt-5">
               <p className="font-display text-xl leading-tight font-bold text-[#245c45] sm:text-2xl">Mỗi ngày một khám phá</p>
