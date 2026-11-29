@@ -30,15 +30,15 @@ export default function BloomieHome({ products, productError }: { products: Prod
   return (
     <Storefront home productIds={productError ? undefined : products.map(({ id }) => id)}>
       <main id="top">
-        <section className={`${sectionWidth} grid items-center gap-8 py-12 md:py-16 lg:min-h-[calc(100svh-4.5625rem)] lg:grid-cols-[.9fr_1.1fr] lg:gap-14 lg:py-[clamp(1.5rem,5svh,4rem)]`}>
+        <section className={`${sectionWidth} grid items-center gap-8 py-12 md:py-16 lg:min-h-[calc(100svh-4.5625rem)] lg:max-w-[1360px] lg:grid-cols-[.9fr_1.1fr] lg:gap-14 lg:py-[clamp(1.5rem,5svh,4rem)]`}>
           <div className="min-w-0 [container-type:inline-size]">
-            <p className="mb-4 text-sm font-semibold text-[#245c45]">Học cụ cho bé 3–5 tuổi</p>
+            <p className="mb-4 text-sm font-semibold text-[#245c45] lg:text-base">Học cụ cho bé 3–5 tuổi</p>
             <h1 className="max-w-xl font-display text-[length:clamp(1.625rem,11.3cqi,4.25rem)] leading-[1.06] font-bold tracking-[-.045em] text-[#1f3d33]">
               <span className="block">Mỗi bé một nhịp,</span>{" "}
               <span className="block text-[#245c45]">Con lớn cùng</span>{" "}
               <span className="block text-[1.56em] leading-[.98] text-[#245c45]">Bloomie</span>
             </h1>
-            <p className="mt-6 max-w-lg text-lg leading-8 text-[#496259]">
+            <p className="mt-6 max-w-lg text-lg leading-8 text-[#496259] lg:max-w-xl lg:text-xl">
               Bloomie làm học cụ giúp ba mẹ luyện ngôn ngữ, tư duy và đôi tay cùng con ngay tại nhà, mỗi ngày một chút.
             </p>
             <div className="mt-7 grid gap-3 sm:flex sm:flex-wrap">
@@ -50,7 +50,7 @@ export default function BloomieHome({ products, productError }: { products: Prod
             <Image
               src={learningPhoto}
               alt="Bộ dụng cụ học tập với bảng màu, thẻ học, bút chì và khối gỗ"
-              sizes="(max-width: 1023px) 90vw, 550px"
+              sizes="(max-width: 1023px) 90vw, (min-width: 1360px) 650px, 51vw"
               preload
               className="aspect-[3/2] w-full rounded-[24px] object-cover"
             />
