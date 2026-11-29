@@ -56,7 +56,10 @@ export default function BloomieHome({ products, productError }: { products: Prod
             <h1 className="max-w-xl font-display text-[length:clamp(1.625rem,11.3cqi,4.25rem)] leading-[1.06] font-bold tracking-[-.045em] text-[#1f3d33] lg:text-[length:clamp(1.625rem,11.8cqi,4.5rem)]">
               <span className="block">Mỗi bé một nhịp,</span>{" "}
               <span className="block text-[#245c45]">Con lớn cùng</span>{" "}
-              <span className="block text-[1.56em] leading-[.98] text-[#245c45]">Bloomie</span>
+              <span className="relative inline-block text-[1.56em] leading-[.98] text-[#245c45]">
+                Bloomie
+                <span aria-hidden="true" className="pointer-events-none absolute inset-x-[.03em] -bottom-[.14em] h-[.13em] rounded-[50%] border-t-[length:.052em] border-[#ffd0a5]" />
+              </span>
             </h1>
             <p className="mt-6 max-w-lg text-lg leading-8 text-[#496259] lg:max-w-xl lg:text-[1.3125rem]">
               Bloomie làm học cụ giúp ba mẹ luyện ngôn ngữ, tư duy và đôi tay cùng con ngay tại nhà, mỗi ngày một chút.
