@@ -39,7 +39,7 @@ export default function BloomieHome({ products, productError }: { products: Prod
     <Storefront home productIds={productError ? undefined : products.map(({ id }) => id)}>
       <main id="top">
         <section className={`${sectionWidth} grid items-center gap-8 py-12 md:py-16 lg:min-h-[calc(100svh-4.5625rem)] lg:max-w-[1360px] lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] lg:gap-[5%] lg:py-[clamp(1.5rem,5svh,4rem)]`}>
-          <div className="min-w-0 [container-type:inline-size]">
+          <div className="min-w-0 [container-type:inline-size] lg:translate-x-6">
             <div className="mb-4">
               <span aria-hidden="true" className="relative ml-1 grid size-12 place-items-center text-[#f58220]">
                 <span className="absolute size-6 rounded-full bg-[#ffe4bc]" />
