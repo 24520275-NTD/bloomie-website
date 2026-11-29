@@ -38,8 +38,8 @@ export default function BloomieHome({ products, productError }: { products: Prod
   return (
     <Storefront home productIds={productError ? undefined : products.map(({ id }) => id)}>
       <main id="top">
-        <section className={`${sectionWidth} grid items-center gap-8 py-12 md:py-16 lg:min-h-[calc(100svh-4.5625rem)] lg:max-w-[1360px] lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] lg:gap-[5%] lg:py-[clamp(1.5rem,5svh,4rem)]`}>
-          <div className="min-w-0 [container-type:inline-size] lg:translate-x-12">
+        <section className="mx-auto grid w-full max-w-[1200px] items-center gap-8 px-6 py-8 md:px-8 md:py-12 lg:grid-cols-[minmax(0,2.5fr)_minmax(0,1fr)] lg:gap-12 xl:py-20">
+          <div className="min-w-0 [container-type:inline-size]">
             <div className="mb-4">
               <span aria-hidden="true" className="relative ml-1 grid size-12 place-items-center text-[#f58220]">
                 <span className="absolute size-6 rounded-full bg-[#ffe4bc]" />
@@ -53,12 +53,14 @@ export default function BloomieHome({ products, productError }: { products: Prod
                 Cùng học hỏi, cùng lớn lên
               </p>
             </div>
-            <h1 className="max-w-xl font-display text-[length:clamp(1.625rem,11.3cqi,4.25rem)] leading-[1.06] font-bold tracking-[-.045em] text-[#1f3d33] lg:text-[length:clamp(1.625rem,11.8cqi,4.5rem)]">
+            <h1 className="font-display text-[length:clamp(1.25rem,9cqi,4.5rem)] leading-[1.15] font-bold tracking-normal text-[#1f3d33]">
               <span className="block">Mỗi bé một nhịp,</span>{" "}
-              <span className="block text-[#245c45]">Con lớn cùng</span>{" "}
-              <span className="relative inline-block text-[1.56em] leading-[.98] text-[#245c45]">
-                Bloomie
-                <span aria-hidden="true" className="pointer-events-none absolute inset-x-[.03em] -bottom-[.14em] h-[.13em] rounded-[50%] border-t-[length:.052em] border-[#ffd0a5]" />
+              <span className="block text-[#245c45]">
+                Con lớn cùng{" "}
+                <span className="relative inline-block">
+                  Bloomie
+                  <span aria-hidden="true" className="pointer-events-none absolute inset-x-[.03em] -bottom-[.12em] h-[.13em] rounded-[50%] border-t-[length:.052em] border-[#ffd0a5]" />
+                </span>
               </span>
             </h1>
             <p className="mt-6 max-w-lg text-lg leading-8 text-[#496259] lg:max-w-xl lg:text-[1.3125rem]">
@@ -68,14 +70,24 @@ export default function BloomieHome({ products, productError }: { products: Prod
               <a href="#san-pham" className={primaryButton}>Xem học cụ</a>
               <Link href="/cam-nang" className={secondaryButton}>Đọc cẩm nang</Link>
             </div>
+            <ul className="mt-5 flex flex-wrap gap-x-5 gap-y-2 text-sm text-[#496259]">
+              {["Bày tỏ yêu thương", "Đồng hành cùng bé"].map((label) => (
+                <li key={label} className="flex items-center gap-2">
+                  <span className="grid size-5 shrink-0 place-items-center rounded-full bg-[#e8f1dd] text-[#245c45]">
+                    <Icon name="check" className="size-3" />
+                  </span>
+                  {label}
+                </li>
+              ))}
+            </ul>
           </div>
-          <figure className="w-full max-w-[555px] justify-self-center lg:justify-self-end rounded-[32px] bg-[#e8f1dd] p-4 shadow-[0_12px_28px_rgba(31,61,51,.08)] sm:p-5">
+          <figure className="w-full rounded-[40px] bg-[#e8f1dd] p-4 shadow-[0_12px_28px_rgba(31,61,51,.08)] sm:p-5">
             <Image
               src={learningPhoto}
               alt="Bộ dụng cụ học tập với bảng màu, thẻ học, bút chì và khối gỗ"
-              sizes="(max-width: 639px) 88vw, (max-width: 1023px) 515px, (max-width: 1359px) 38vw, 455px"
+              sizes="(max-width: 1023px) 90vw, 280px"
               preload
-              className="aspect-[3/2] w-full rounded-[22px] object-cover lg:aspect-[4/3]"
+              className="aspect-[3/2] w-full rounded-[28px] object-cover lg:aspect-[4/3]"
             />
             <figcaption className="mt-4 sm:mt-5">
               <p className="font-display text-xl leading-tight font-bold text-[#245c45] sm:text-2xl">Mỗi ngày một khám phá</p>
