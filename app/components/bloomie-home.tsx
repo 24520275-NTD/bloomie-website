@@ -55,12 +55,10 @@ export default function BloomieHome({ products, productError }: { products: Prod
             </div>
             <h1 className="font-display text-[length:clamp(1.25rem,9cqi,4.5rem)] leading-[1.15] font-bold tracking-normal text-[#1f3d33]">
               <span className="block">Mỗi bé một nhịp,</span>{" "}
-              <span className="block text-[#245c45]">
-                Con lớn cùng{" "}
-                <span className="relative inline-block">
-                  Bloomie
-                  <span aria-hidden="true" className="pointer-events-none absolute inset-x-[.03em] -bottom-[.12em] h-[.13em] rounded-[50%] border-t-[length:.052em] border-[#ffd0a5]" />
-                </span>
+              <span className="block text-[#245c45]">Con lớn cùng</span>{" "}
+              <span className="relative block w-fit text-[1.64em] leading-none text-[#245c45]">
+                Bloomie
+                <span aria-hidden="true" className="pointer-events-none absolute inset-x-[.03em] -bottom-[.12em] h-[.13em] rounded-[50%] border-t-[length:.052em] border-[#ffd0a5]" />
               </span>
             </h1>
             <p className="mt-6 max-w-lg text-lg leading-8 text-[#496259] lg:max-w-xl lg:text-[1.3125rem]">
