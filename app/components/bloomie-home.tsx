@@ -216,16 +216,14 @@ export default function BloomieHome({
                     >
                       {product.image?.startsWith("/") &&
                         !product.image.startsWith("//") && (
-                          <div className="overflow-hidden rounded-[24px] bg-[#e8f1dd] p-3">
-                            <Image
-                              src={product.image}
-                              alt=""
-                              width={640}
-                              height={640}
-                              sizes="(max-width: 767px) 90vw, (min-width: 1200px) 355px, 33vw"
-                              className="block h-auto w-full"
-                            />
-                          </div>
+                          <Image
+                            src={product.image}
+                            alt=""
+                            width={640}
+                            height={640}
+                            sizes="(max-width: 767px) 90vw, (min-width: 1200px) 355px, 33vw"
+                            className="block h-auto w-full rounded-[24px]"
+                          />
                         )}
                       <h3 className="px-4 pt-3 font-display text-xl font-bold">
                         {product.name}
