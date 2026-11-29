@@ -1,3 +1,4 @@
+import { Smile, Sprout, Sun } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import learningPhoto from "../../public/assets/bo-dung-cu-hoc-tap.png";
@@ -39,7 +40,19 @@ export default function BloomieHome({ products, productError }: { products: Prod
       <main id="top">
         <section className={`${sectionWidth} grid items-center gap-8 py-12 md:py-16 lg:min-h-[calc(100svh-4.5625rem)] lg:max-w-[1360px] lg:grid-cols-[.9fr_1.1fr] lg:gap-14 lg:py-[clamp(1.5rem,5svh,4rem)]`}>
           <div className="min-w-0 [container-type:inline-size]">
-            <p className="mb-4 text-sm font-semibold text-[#245c45] lg:text-base">Học cụ cho bé 3–5 tuổi</p>
+            <div className="mb-4">
+              <span aria-hidden="true" className="relative ml-1 grid size-12 place-items-center text-[#f58220]">
+                <span className="absolute size-6 rounded-full bg-[#ffe4bc]" />
+                <Sun className="relative size-12" strokeWidth={1.4} />
+                <Smile className="absolute size-4 text-[#245c45]" strokeWidth={1.5} />
+              </span>
+              <p className="flex items-center gap-2 text-[13px] font-semibold uppercase tracking-[.06em] text-[#245c45]">
+                <span className="grid size-6 shrink-0 place-items-center rounded-full border border-[#d3e4ca] bg-[#e8f1dd]">
+                  <Sprout aria-hidden="true" className="size-3.5" />
+                </span>
+                Cùng học hỏi, cùng lớn lên
+              </p>
+            </div>
             <h1 className="max-w-xl font-display text-[length:clamp(1.625rem,11.3cqi,4.25rem)] leading-[1.06] font-bold tracking-[-.045em] text-[#1f3d33]">
               <span className="block">Mỗi bé một nhịp,</span>{" "}
               <span className="block text-[#245c45]">Con lớn cùng</span>{" "}
