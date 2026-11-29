@@ -5,14 +5,13 @@ import { Icon } from "../../components/bloomie-icon";
 import ProductGallery from "../../components/product-gallery";
 import Storefront from "../../components/storefront";
 import ReviewSection from "../../components/reviews/review-section";
-import { getProducts } from "../../lib/products";
+import { getProductGalleryImages, getProducts } from "../../lib/products";
 
 const money = new Intl.NumberFormat("vi-VN", {
   maximumFractionDigits: 0,
 });
 
 const productDetails: Record<string, {
-  galleryImageCount?: number;
   summary: string;
   specifications: [label: string, value: string][];
   description: string;
@@ -20,7 +19,6 @@ const productDetails: Record<string, {
   care: string;
 }> = {
   "ghep-hinh-logic": {
-    galleryImageCount: 4,
     summary: "Bé tìm hai bức hình có liên quan rồi ghép lại với nhau, như gà con với gà mẹ hay thỏ với cà rốt. Mỗi cặp có đường cắt riêng để bé tự thử và kiểm tra.",
     specifications: [
       ["Thương hiệu", "Bloomie"],
@@ -38,7 +36,6 @@ const productDetails: Record<string, {
     care: "Lau bằng khăn khô hoặc hơi ẩm, tránh ngâm nước và tránh ánh nắng trực tiếp. Ba mẹ nên ở bên quan sát khi con chơi.",
   },
   "the-tu-vung": {
-    galleryImageCount: 4,
     summary: "100 thẻ ảnh thật về đồ vật, con vật và những điều quen thuộc quanh bé. Mỗi thẻ có từ tiếng Việt và câu gợi ý để ba mẹ trò chuyện cùng con.",
     specifications: [
       ["Thương hiệu", "Bloomie"],
@@ -59,7 +56,6 @@ const productDetails: Record<string, {
     care: "Lau thẻ bằng khăn ẩm khi bẩn, tránh ngâm nước và cất lại vào hộp sau khi chơi để thẻ không bị cong.",
   },
   "bo-oc-van": {
-    galleryImageCount: 4,
     summary: "Bộ 20 cặp bu lông và đai ốc bằng nhựa PP có 4 hình khối và 5 màu. Bé có thể ghép cặp rồi tập giữ bằng một tay, xoay bằng tay còn lại.",
     specifications: [
       ["Thương hiệu", "Bloomie"],
@@ -107,10 +103,7 @@ export default async function ProductDetailPage({
   const detail = Object.hasOwn(productDetails, product.id)
     ? productDetails[product.id]
     : undefined;
-  const galleryImages = Array.from({ length: detail?.galleryImageCount ?? 0 }, (_, index) =>
-    `/product-gallery/${product.id}-${index + 1}.png`,
-  );
-  const [cover, ...alternateImages] = galleryImages;
+  const [cover, ...alternateImages] = getProductGalleryImages(product.id);
 
   return (
     <Storefront>

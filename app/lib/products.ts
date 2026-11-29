@@ -6,6 +6,18 @@ export type Product = {
   price_vnd: number | null;
 };
 
+const galleryImageCounts = new Map([
+  ["bo-oc-van", 4],
+  ["ghep-hinh-logic", 4],
+  ["the-tu-vung", 4],
+]);
+
+export function getProductGalleryImages(id: string) {
+  return Array.from({ length: galleryImageCounts.get(id) ?? 0 }, (_, index) =>
+    `/product-gallery/${id}-${index + 1}.png`,
+  );
+}
+
 export async function getProducts(): Promise<{
   products: Product[];
   error: string | null;
@@ -44,7 +56,13 @@ export async function getProducts(): Promise<{
     }
 
     const products: Product[] = await response.json();
-    return { products, error: null };
+    return {
+      products: products.map((product) => ({
+        ...product,
+        image: getProductGalleryImages(product.id)[0] ?? product.image,
+      })),
+      error: null,
+    };
   } catch {
     return {
       products: [],
