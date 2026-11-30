@@ -2,11 +2,10 @@ import { Smile, Sprout, Sun } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import learningPhoto from "../../public/assets/bo-dung-cu-hoc-tap.png";
-import { featuredHandbookArticles } from "../lib/cam-nang";
 import type { Product } from "../lib/products";
 import AddToCart from "./add-to-cart";
 import { Icon } from "./bloomie-icon";
-import HandbookCards from "./handbook-cards";
+import HomeHandbook from "./home-handbook";
 import Storefront from "./storefront";
 
 const heroThemes = [
@@ -137,16 +136,7 @@ export default function BloomieHome({ products, productError }: { products: Prod
           </div>
         </section>
 
-        <section id="cam-nang" className={`${sectionWidth} py-12 md:py-16`} aria-labelledby="handbook-heading">
-          <div className="mb-7 flex flex-wrap items-end justify-between gap-4">
-            <div>
-              <h2 id="handbook-heading" className="font-display text-3xl font-bold tracking-tight md:text-4xl">Cẩm nang cho ba mẹ</h2>
-              <p className="mt-2 max-w-xl leading-7 text-[#496259]">Đọc để hiểu thêm về con và tìm những việc có thể cùng con thử tại nhà.</p>
-            </div>
-            <Link href="/cam-nang" className="font-semibold text-[#245c45] underline underline-offset-4">Xem tất cả bài viết</Link>
-          </div>
-          <HandbookCards articles={featuredHandbookArticles} headingLevel="h3" />
-        </section>
+        <HomeHandbook />
 
         <section id="loi-ich" className={`${sectionWidth} pb-12 md:pb-16`} aria-labelledby="about-heading">
           <div className="grid items-center gap-7 rounded-[32px] bg-[#245c45] p-6 text-white md:grid-cols-2 md:gap-10 md:p-10">
