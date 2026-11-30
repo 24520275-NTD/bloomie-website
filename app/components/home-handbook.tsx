@@ -1,4 +1,4 @@
-import { ArrowRight, Clock3, HeartHandshake, Smartphone, Sprout } from "lucide-react";
+import { ArrowRight, HeartHandshake, Smartphone, Sprout } from "lucide-react";
 import Image, { type ImageProps } from "next/image";
 import Link from "next/link";
 import { featuredHandbookArticles } from "../lib/cam-nang";
@@ -73,13 +73,7 @@ export default function HomeHandbook({
                     </h3>
                     <p className="mt-2 line-clamp-2 text-sm leading-6 text-[#4A5568]">{article.summary}</p>
 
-                    <div className={`mt-auto flex w-full items-center gap-3 pt-3 text-sm ${featured ? "justify-between" : ""}`}>
-                      {featured && (
-                        <span className="inline-flex items-center gap-1.5 text-[#4A5568]">
-                          <Clock3 aria-hidden="true" className="size-4" />
-                          5 phút đọc
-                        </span>
-                      )}
+                    <div className={`mt-auto flex w-full items-center pt-3 text-sm ${featured ? "justify-end" : ""}`}>
                       <span className="inline-flex items-center gap-1.5 font-bold text-[#245C45]">
                         Đọc tiếp
                         <ArrowRight aria-hidden="true" className="size-4 motion-safe:transition-transform motion-safe:duration-200 motion-safe:group-hover:translate-x-1" />
