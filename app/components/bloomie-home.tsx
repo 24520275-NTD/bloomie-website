@@ -38,7 +38,7 @@ export default function BloomieHome({ products, productError }: { products: Prod
   return (
     <Storefront home productIds={productError ? undefined : products.map(({ id }) => id)}>
       <main id="top">
-        <section className="mx-auto grid w-full max-w-[1200px] items-center gap-8 px-6 py-8 md:px-8 md:py-12 lg:grid-cols-[minmax(0,2.5fr)_minmax(0,1fr)] lg:gap-12 xl:py-20">
+        <section className="mx-auto grid w-full max-w-[1200px] items-center gap-8 px-6 py-8 md:px-8 md:py-12 lg:grid-cols-[minmax(0,11fr)_minmax(0,9fr)] lg:gap-12 xl:py-20">
           <div className="min-w-0 [container-type:inline-size]">
             <div className="mb-4">
               <span aria-hidden="true" className="relative ml-1 grid size-12 place-items-center text-[#f58220]">
@@ -53,7 +53,7 @@ export default function BloomieHome({ products, productError }: { products: Prod
                 Cùng học hỏi, cùng lớn lên
               </p>
             </div>
-            <h1 className="font-display text-[length:clamp(1.25rem,9cqi,4.5rem)] leading-[1.15] font-bold tracking-normal text-[#1f3d33]">
+            <h1 className="font-display text-[length:clamp(1.25rem,9cqi,4.5rem)] lg:text-[length:clamp(1.25rem,11.5cqi,4.5rem)] leading-[1.15] font-bold tracking-normal text-[#1f3d33]">
               <span className="block">Mỗi bé một nhịp,</span>{" "}
               <span className="block text-[#245c45]">Con lớn cùng</span>{" "}
               <span className="relative block w-fit text-[1.64em] leading-none text-[#245c45]">
@@ -83,7 +83,7 @@ export default function BloomieHome({ products, productError }: { products: Prod
             <Image
               src={learningPhoto}
               alt="Bộ dụng cụ học tập với bảng màu, thẻ học, bút chì và khối gỗ"
-              sizes="(max-width: 1023px) 90vw, 280px"
+              sizes="(max-width: 1023px) 90vw, (max-width: 1199px) calc(45vw - 90.4px), 450px"
               preload
               className="aspect-[3/2] w-full rounded-[28px] object-cover lg:aspect-[4/3]"
             />
