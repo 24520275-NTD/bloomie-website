@@ -7,6 +7,10 @@ export type Product = {
   original_price_vnd: number | null;
 };
 
+export function getShortProductName(name: string) {
+  return name.match(/^.+?\bBloomie\b/i)?.[0] ?? name;
+}
+
 const galleryImageCounts = new Map([
   ["bo-oc-van", 4],
   ["ghep-hinh-logic", 4],

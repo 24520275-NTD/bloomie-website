@@ -4,7 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useState } from "react";
 import { cartQuantityLimit, useCart } from "../lib/cart";
-import type { Product } from "../lib/products";
+import { getShortProductName, type Product } from "../lib/products";
 import { searchText } from "../lib/search-text";
 import AddToCart from "./add-to-cart";
 import { Icon } from "./bloomie-icon";
@@ -118,7 +118,7 @@ function Catalog({ products }: { products: Product[] }) {
             >
               <Link
                 href={productHref(product.id)}
-                aria-label={`Xem ${product.name}`}
+                aria-label={`Xem ${getShortProductName(product.name)}`}
                 className={`group relative block aspect-[4/3] overflow-hidden rounded-[21px] ${imageColors[index % imageColors.length]}`}
               >
                 <ProductPhoto product={product} catalog />
@@ -129,14 +129,9 @@ function Catalog({ products }: { products: Product[] }) {
                     href={productHref(product.id)}
                     className="hover:underline"
                   >
-                    {product.name}
+                    {getShortProductName(product.name)}
                   </Link>
                 </h2>
-                {product.description && (
-                  <p className="mt-2 line-clamp-2 text-sm leading-6 text-[#496259]">
-                    {product.description}
-                  </p>
-                )}
                 <div className="mt-auto pt-4">
                   <ProductPrice product={product} />
                   <AddToCart productId={product.id} compact />

@@ -2,7 +2,7 @@ import { ArrowRight, BookOpen, ChevronDown, Keyboard, MessageCircleQuestion, QrC
 import Image from "next/image";
 import Link from "next/link";
 import learningPhoto from "../../public/assets/bo-dung-cu-hoc-tap.png";
-import type { Product } from "../lib/products";
+import { getShortProductName, type Product } from "../lib/products";
 import AddToCart from "./add-to-cart";
 import { Icon } from "./bloomie-icon";
 import HomeHandbook from "./home-handbook";
@@ -121,7 +121,7 @@ export default function BloomieHome({ products, productError }: { products: Prod
                         {product.image?.startsWith("/") && !product.image.startsWith("//") && (
                           <Image src={product.image} alt="" width={640} height={640} sizes="(max-width: 767px) 90vw, (min-width: 1200px) 355px, 33vw" className="block h-auto w-full rounded-[22px]" />
                         )}
-                        <h3 className="px-4 pt-3 font-display text-xl font-bold group-hover:underline">{product.name.match(/^.+?\bBloomie\b/i)?.[0] ?? product.name}</h3>
+                        <h3 className="px-4 pt-3 font-display text-xl font-bold group-hover:underline">{getShortProductName(product.name)}</h3>
                       </Link>
                       <div className="flex flex-1 flex-col px-4 pt-1 pb-3">
                         <ProductPrice product={product} />
