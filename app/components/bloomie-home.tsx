@@ -1,4 +1,4 @@
-import { Smile, Sprout, Sun } from "lucide-react";
+import { ArrowRight, BookOpen, ChevronDown, Keyboard, MessageCircleQuestion, QrCode, Smile, Sprout, Sun } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import learningPhoto from "../../public/assets/bo-dung-cu-hoc-tap.png";
@@ -21,10 +21,10 @@ const productSkills = new Map([
 ]);
 
 const faqs = [
-  ["Bloomie dành cho bé nào?", "Các bộ học cụ dành cho trẻ 3–5 tuổi cần luyện tập thêm về ngôn ngữ, tư duy hoặc vận động tinh. Nếu con đang được can thiệp, ba mẹ có thể hỏi giáo viên bộ nào phù hợp với mục tiêu hiện tại của con."],
-  ["Bloomie có thay được buổi trị liệu không?", "Bloomie giúp ba mẹ có thêm hoạt động để thực hành cùng con tại nhà. Nếu ba mẹ lo về sự phát triển của con, hãy trao đổi với bác sĩ nhi hoặc chuyên viên phù hợp."],
-  ["Mỗi ngày nên chơi cùng con bao lâu?", "Ba mẹ có thể thử bắt đầu với khoảng 10 phút, rồi chia nhỏ hoặc dừng sớm nếu con mệt hay khó tập trung."],
-  ["Nếu bé hay đưa đồ vào miệng thì sao?", "Một số bộ có chi tiết nhỏ. Ba mẹ hãy chọn học cụ phù hợp với độ tuổi, ngồi cùng con khi chơi và cất gọn các chi tiết sau khi chơi."],
+  ["Con chậm nói, Bloomie có phù hợp không?", "Bloomie phù hợp để ba mẹ luyện tập cùng con ở nhà. Nếu con đang được can thiệp, ba mẹ nên hỏi giáo viên bộ nào hợp với mục tiêu hiện tại của con."],
+  ["Bloomie có thay được việc đi trị liệu không?", "Không. Nếu ba mẹ lo lắng về sự phát triển của con, hãy trao đổi với bác sĩ nhi hoặc chuyên viên âm ngữ trị liệu."],
+  ["Mỗi ngày nên chơi bao lâu?", "Khoảng 10 phút, chia nhỏ nếu con khó tập trung. Đều đặn quan trọng hơn chơi lâu."],
+  ["Bé hay cho đồ vào miệng thì sao?", "Một số bộ có chi tiết nhỏ. Ba mẹ hãy kiểm tra độ tuổi trên sản phẩm, luôn ngồi cùng con khi chơi và cất gọn các chi tiết sau mỗi buổi."],
 ];
 
 const priceFormat = new Intl.NumberFormat("vi-VN", { maximumFractionDigits: 0 });
@@ -150,35 +150,79 @@ export default function BloomieHome({ products, productError }: { products: Prod
             </div>
           </section>
 
-          <section id="hoc-lieu" className={`${sectionWidth} pb-12 md:pb-16`} aria-labelledby="learning-heading">
-            <div className="flex flex-wrap items-center justify-between gap-4 rounded-[32px] border border-[#DCEBD3] bg-white px-6 py-5">
-              <div>
-                <h2 id="learning-heading" className="font-display text-xl font-bold">Học liệu đi kèm</h2>
-                <p className="mt-1 leading-7 text-[#4A5568]">Nhập mã trên sản phẩm để mở bộ học liệu của bé.</p>
+          <section id="hoc-lieu" className={`${sectionWidth} home-compact-section py-10 md:py-14`} aria-labelledby="learning-heading">
+            <div className="grid items-center gap-8 rounded-[32px] border border-[#DCEBD3] bg-[#fffdf8] p-6 shadow-sm md:grid-cols-[1fr_1fr] md:gap-10 md:p-10">
+              <div className="min-w-0">
+                <h2 id="learning-heading" className="font-display text-3xl leading-tight font-bold md:text-4xl">Học liệu đi kèm</h2>
+                <p className="mt-4 max-w-lg text-base leading-7 text-[#4A5568]">Bloomie làm học cụ để ba mẹ cùng con 3–5 tuổi luyện ngôn ngữ, tư duy và đôi tay tại nhà. Với bộ học cụ đã có, ba mẹ có thể mở học liệu đi kèm để bắt đầu một trò vừa sức với con.</p>
+                <Link href="/hoc-lieu" className={`${primaryButton} mt-6 gap-2`}>
+                  Mở học liệu <ArrowRight aria-hidden="true" className="size-4" />
+                </Link>
               </div>
-              <Link href="/hoc-lieu" className={primaryButton}>Mở học liệu</Link>
+              <ol className="grid gap-3" aria-label="Cách mở học liệu">
+                {[
+                  { title: "Tìm mã trên sản phẩm", icon: QrCode },
+                  { title: "Nhập mã ở trang Học liệu", icon: Keyboard },
+                  { title: "Mở học liệu và chơi cùng con", icon: BookOpen },
+                ].map(({ title, icon: StepIcon }) => (
+                  <li key={title} className="flex min-w-0 items-center gap-4 rounded-2xl bg-[#e8f1dd] px-4 py-3 font-semibold">
+                    <span className="grid size-10 shrink-0 place-items-center rounded-full bg-white text-[#245c45]">
+                      <StepIcon aria-hidden="true" className="size-5" />
+                    </span>
+                    {title}
+                  </li>
+                ))}
+              </ol>
             </div>
           </section>
 
-          <section id="faq" className={`${sectionWidth} pb-12 md:pb-16`} aria-labelledby="faq-heading">
-            <h2 id="faq-heading" className="mb-4 w-fit rounded-2xl bg-white px-5 py-3 font-display text-3xl font-bold tracking-tight md:text-4xl">Ba mẹ thường hỏi</h2>
-            <div className="grid gap-3">
-              {faqs.map(([question, answer]) => (
-                <details key={question} className="rounded-2xl border border-[#dce8d8] bg-white px-5">
-                  <summary className="cursor-pointer rounded-md py-4 font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#245c45]">{question}</summary>
-                  <p className="max-w-3xl pb-4 leading-7 text-[#4A5568]">{answer}</p>
-                </details>
-              ))}
+          <section id="faq" className={`${sectionWidth} home-compact-section py-10 md:py-14`} aria-labelledby="faq-heading">
+            <div className="grid gap-6 md:grid-cols-[1fr_2fr] md:gap-10">
+              <div>
+                <div className="mb-4 grid size-12 place-items-center rounded-full bg-[#fffdf8] text-[#245c45]">
+                  <MessageCircleQuestion aria-hidden="true" className="size-6" />
+                </div>
+                <h2 id="faq-heading" className="font-display text-3xl leading-tight font-bold md:text-4xl">Ba mẹ thường hỏi</h2>
+                <p className="mt-3 max-w-xs leading-7 text-[#4A5568]">Chọn câu hỏi để xem cách dùng học cụ và chơi cùng con tại nhà.</p>
+              </div>
+              <div className="grid min-w-0 gap-3">
+                {faqs.map(([question, answer]) => (
+                  <details key={question} className="group rounded-2xl border border-[#DCEBD3] bg-white shadow-sm open:border-[#245c45]/50">
+                    <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-3 rounded-2xl px-5 py-4 font-semibold [&::-webkit-details-marker]:hidden">
+                      {question}
+                      <ChevronDown aria-hidden="true" className="size-5 shrink-0 text-[#245c45] group-open:rotate-180 motion-safe:transition-transform" />
+                    </summary>
+                    <p className="px-5 pb-5 leading-7 text-[#4A5568]">{answer}</p>
+                  </details>
+                ))}
+              </div>
             </div>
           </section>
 
-          <section id="creator" className={`${sectionWidth} pb-12 md:pb-16`} aria-labelledby="creator-heading">
-            <div className="flex flex-wrap items-center justify-between gap-4 rounded-3xl border border-[#DCEBD3] bg-white px-6 py-5">
-              <div>
-                <h2 id="creator-heading" className="font-display text-xl font-bold">Cộng tác cùng Bloomie</h2>
-                <p className="mt-1 leading-7 text-[#4A5568]">Bạn có hoạt động học và chơi muốn chia sẻ với ba mẹ?</p>
+          <section id="creator" className={`${sectionWidth} home-compact-section py-10 md:py-14`} aria-labelledby="creator-heading">
+            <div className="grid items-center gap-8 rounded-[32px] bg-[#245c45] p-6 text-[#fffdf8] shadow-sm md:grid-cols-[1fr_1fr] md:gap-10 md:p-10">
+              <div className="min-w-0">
+                <h2 id="creator-heading" className="font-display text-3xl leading-tight font-bold md:text-4xl">Cộng tác cùng Bloomie</h2>
+                <p className="mt-4 max-w-lg leading-7 text-[#f0f5e9]">Mỗi bé lớn lên theo một nhịp riêng. Bloomie muốn cùng bạn chia sẻ những cách chơi đơn giản để ba mẹ nối tiếp điều con học cùng giáo viên.</p>
+                <Link href="/creator/dang-ky" className={`${button} mt-6 gap-2 bg-[#fffdf8] text-[#245c45] hover:bg-[#e8f1dd] focus-visible:outline-white`}>
+                  Hồ sơ Creator <ArrowRight aria-hidden="true" className="size-4" />
+                </Link>
               </div>
-              <Link href="/creator/dang-ky" className={secondaryButton}>Hồ sơ Creator</Link>
+              <div className="rounded-[24px] bg-[#e8f1dd] p-5 text-[#1f3d33] sm:p-7">
+                <h3 className="font-display text-xl font-bold">Bạn có thể chia sẻ gì?</h3>
+                <ul className="mt-4 grid gap-3">
+                  {[
+                    "Trò chơi giúp con tập gọi tên và kể chuyện.",
+                    "Hoạt động ghép hình, phân loại hoặc nhận biết.",
+                    "Cách chơi để con luyện cầm, nắm và xoay.",
+                  ].map((idea) => (
+                    <li key={idea} className="flex items-start gap-3">
+                      <Sprout aria-hidden="true" className="mt-1 size-4 shrink-0 text-[#245c45]" />
+                      {idea}
+                    </li>
+                  ))}
+                </ul>
+              </div>
             </div>
           </section>
         </div>
