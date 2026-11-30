@@ -8,6 +8,7 @@ import type { Product } from "../lib/products";
 import { searchText } from "../lib/search-text";
 import AddToCart from "./add-to-cart";
 import { Icon } from "./bloomie-icon";
+import ProductPrice from "./product-price";
 import Storefront from "./storefront";
 
 const currency = new Intl.NumberFormat("vi-VN", {
@@ -15,8 +16,6 @@ const currency = new Intl.NumberFormat("vi-VN", {
   currency: "VND",
 });
 const productHref = (id: string) => `/san-pham/${encodeURIComponent(id)}`;
-const priceText = (price: number | null) =>
-  price === null ? "Giá đang cập nhật" : currency.format(price);
 const imageColors = ["bg-[#e8f1dd]", "bg-[#f8ead9]", "bg-[#e8f0ec]"];
 
 function ProductPhoto({
@@ -139,9 +138,7 @@ function Catalog({ products }: { products: Product[] }) {
                   </p>
                 )}
                 <div className="mt-auto pt-4">
-                  <p className="text-sm font-bold text-[#245c45]">
-                    {priceText(product.price_vnd)}
-                  </p>
+                  <ProductPrice product={product} />
                   <AddToCart productId={product.id} compact />
                 </div>
               </div>
@@ -246,9 +243,9 @@ function CartContents({ products }: { products: Product[] }) {
                           {product.name}
                         </Link>
                       </h2>
-                      <p className="mt-1.5 text-sm text-[#496259]">
-                        {priceText(product.price_vnd)}
-                      </p>
+                      <div className="mt-1.5">
+                          <ProductPrice product={product} />
+                        </div>
                     </div>
                     <div className="col-start-2 flex flex-wrap items-center gap-2 sm:col-start-auto">
                       <div className="flex items-center rounded-full border border-[#d6e2d5] bg-[#fffdf8]">

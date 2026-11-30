@@ -6,6 +6,7 @@ import type { Product } from "../lib/products";
 import AddToCart from "./add-to-cart";
 import { Icon } from "./bloomie-icon";
 import HomeHandbook from "./home-handbook";
+import ProductPrice from "./product-price";
 import Storefront from "./storefront";
 
 const heroThemes = [
@@ -27,7 +28,6 @@ const faqs = [
   ["Bé hay cho đồ vào miệng thì sao?", "Một số bộ có chi tiết nhỏ. Ba mẹ hãy kiểm tra độ tuổi trên sản phẩm, luôn ngồi cùng con khi chơi và cất gọn các chi tiết sau mỗi buổi."],
 ];
 
-const priceFormat = new Intl.NumberFormat("vi-VN", { maximumFractionDigits: 0 });
 const sectionWidth = "mx-auto w-full max-w-[1200px] px-5 md:px-8";
 const button = "inline-flex min-h-12 items-center justify-center rounded-full px-6 py-3 font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#245c45]";
 const primaryButton = `${button} bg-[#245c45] text-white hover:bg-[#1c4b38]`;
@@ -124,7 +124,7 @@ export default function BloomieHome({ products, productError }: { products: Prod
                         <h3 className="px-4 pt-3 font-display text-xl font-bold group-hover:underline">{product.name}</h3>
                       </Link>
                       <div className="flex flex-1 flex-col px-4 pt-1 pb-3">
-                        <p className="font-semibold">{product.price_vnd === null ? "Giá đang cập nhật" : `${priceFormat.format(product.price_vnd)} đ`}</p>
+                        <ProductPrice product={product} />
                         {productSkills.has(product.id) && <p className="mt-1 leading-6 text-[#4A5568]">{productSkills.get(product.id)}</p>}
                         <div className="mt-auto"><AddToCart productId={product.id} compact /></div>
                       </div>

@@ -3,13 +3,10 @@ import { notFound } from "next/navigation";
 import AddToCart from "../../components/add-to-cart";
 import { Icon } from "../../components/bloomie-icon";
 import ProductGallery from "../../components/product-gallery";
+import ProductPrice from "../../components/product-price";
 import Storefront from "../../components/storefront";
 import ReviewSection from "../../components/reviews/review-section";
 import { getProductGalleryImages, getProducts } from "../../lib/products";
-
-const money = new Intl.NumberFormat("vi-VN", {
-  maximumFractionDigits: 0,
-});
 
 const productDetails: Record<string, {
   summary: string;
@@ -133,14 +130,7 @@ export default async function ProductDetailPage({
             </h1>
 
             <div className="mt-5 rounded-[24px] border border-[#dce8d8] bg-white px-5 py-4">
-              <p className="text-sm font-medium text-[#52645a]">
-                Giá bán niêm yết
-              </p>
-              <p className="mt-1 text-2xl leading-tight font-bold text-[#1f3d33] tabular-nums">
-                {product.price_vnd === null
-                  ? "Giá đang cập nhật"
-                  : `${money.format(product.price_vnd)} đ`}
-              </p>
+              <ProductPrice product={product} showLabel large />
             </div>
 
             <p className="mt-5 whitespace-pre-line text-base leading-7 text-[#4a5568]">
