@@ -112,7 +112,7 @@ export default async function ProductDetailPage({
           ← Tất cả sản phẩm
         </Link>
 
-        <div className="mt-6 grid items-start gap-8 md:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] lg:gap-12">
+        <div className="mt-5 grid items-start gap-6 md:grid-cols-[minmax(0,9fr)_minmax(0,11fr)] md:gap-8 lg:gap-10">
           <ProductGallery
             key={product.id}
             name={product.name}
@@ -124,7 +124,7 @@ export default async function ProductDetailPage({
               BỘ HỌC LIỆU BLOOMIE
             </p>
 
-            <h1 className="mt-3 text-4xl leading-tight font-bold tracking-tight text-[#1f3d33] lg:text-5xl">
+            <h1 className="mt-3 text-2xl leading-snug font-bold text-[#1f3d33] md:text-[1.75rem] lg:text-[2rem]">
               {" "}
               {product.name}
             </h1>

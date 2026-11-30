@@ -15,7 +15,7 @@ export default function ProductGallery({
   const hasThumbnails = images.length > 1;
 
   return (
-    <div className="min-w-0 rounded-[32px] border border-[#e4eddc] bg-[#f0f5e9] p-4 sm:p-5">
+    <div className="w-full min-w-0 max-w-[32rem] justify-self-center rounded-[32px] border border-[#e4eddc] bg-[#f0f5e9] p-3 sm:p-4 md:justify-self-start">
       <Image
         src={activeImage}
         alt={hasThumbnails ? `${name} – ảnh ${selectedIndex + 1}` : name}
@@ -23,7 +23,7 @@ export default function ProductGallery({
         height={640}
         loading="eager"
         fetchPriority={selectedIndex === 0 ? "high" : "auto"}
-        sizes="(max-width: 767px) 90vw, (max-width: 1200px) 55vw, 640px"
+        sizes="(min-width: 1200px) 460px, (min-width: 768px) 40vw, (min-width: 552px) 480px, 90vw"
         className="block h-auto w-full rounded-[24px] bg-white"
       />
 
@@ -39,7 +39,7 @@ export default function ProductGallery({
                   if (event.pointerType === "mouse") setSelectedIndex(index);
                 }}
                 onClick={() => setSelectedIndex(index)}
-                className="relative block size-14 overflow-hidden rounded-xl border-2 border-[#dce8d8] bg-white hover:border-[#245c45] aria-pressed:border-[#245c45] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#245c45] sm:size-16"
+                className="relative block size-14 overflow-hidden rounded-xl border-2 border-[#dce8d8] bg-white hover:border-[#245c45] aria-pressed:border-[#245c45] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#245c45] sm:size-[60px]"
               >
                 <Image src={image} alt="" fill sizes="(min-width: 640px) 64px, 56px" className="object-contain p-0.5" />
               </button>
