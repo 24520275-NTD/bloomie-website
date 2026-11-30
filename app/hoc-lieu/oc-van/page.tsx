@@ -9,12 +9,12 @@ export const metadata: Metadata = {
 
 export default function ScrewKitVideoPage() {
   return (
-    <main className="min-h-svh bg-[#fffdf8] px-4 py-8 text-[#1f3d33] sm:px-8 sm:py-12">
+    <main className="min-h-svh bg-[#e8f1dd] px-4 py-8 text-[#1f3d33] sm:px-8 sm:py-12">
       <div className="mx-auto max-w-3xl">
         <div className="flex items-center justify-between gap-4">
           <Link
             href="/"
-            className="inline-flex min-h-11 items-center gap-2 rounded-full border border-[#cbdcc2] px-4 text-sm font-semibold text-[#245c45] hover:bg-[#e8f1dd] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#245c45]"
+            className="inline-flex min-h-11 items-center gap-2 rounded-full border border-[#cbdcc2] px-4 text-sm font-semibold text-[#245c45] hover:bg-[#dce8d3] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#245c45]"
           >
             <ArrowLeft aria-hidden="true" className="size-4" />
             Về trang chủ Bloomie
@@ -24,7 +24,7 @@ export default function ScrewKitVideoPage() {
           </span>
         </div>
 
-        <section className="mt-4 rounded-[28px] border border-[#dce8d3] bg-[#f0f6e7] p-3 shadow-[0_8px_24px_rgba(36,92,69,.07)] sm:p-5" aria-labelledby="video-title">
+        <section className="mt-4 rounded-[28px] border border-[#dce8d3] bg-[#fffdf8] p-3 shadow-[0_8px_24px_rgba(36,92,69,.07)] sm:p-5" aria-labelledby="video-title">
           <div className="flex items-center justify-between gap-2 px-1 pt-1 pb-4 sm:px-2 sm:pb-5">
             <h1 id="video-title" className="min-w-0 text-xl leading-tight font-bold sm:text-3xl">
               Video hướng dẫn Bộ Ốc Vặn Bloomie
