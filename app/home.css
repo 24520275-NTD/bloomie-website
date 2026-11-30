@@ -65,6 +65,44 @@
   outline-offset: 3px;
 }
 
+.bloomie-storefront:has(> .bloomie-home) {
+  --home-cream: #fffdf8;
+  --home-mint: #e8f1dd;
+  --home-forest: #245c45;
+}
+
+.bloomie-home-sections {
+  background: linear-gradient(
+    180deg,
+    var(--home-cream) 0%,
+    var(--home-cream) 12%,
+    var(--home-mint) 45%,
+    var(--home-mint) 100%
+  );
+}
+
+.bloomie-home + footer {
+  color: var(--home-cream);
+  border-radius: 0;
+  background-color: var(--home-forest);
+}
+
+.bloomie-home + footer :is(h3, p, ul a, a > span) {
+  color: var(--home-cream);
+}
+
+.bloomie-home + footer ul a:hover {
+  text-decoration: underline;
+}
+
+.bloomie-home + footer .border-t {
+  border-color: rgb(255 255 255 / 35%);
+}
+
+.bloomie-home + footer a:focus-visible {
+  outline-color: var(--home-cream);
+}
+
 @media (min-width: 64rem) {
   .bloomie-storefront:has(> .bloomie-home) {
     --home-header-height: calc(4.5rem + 1px);
@@ -79,7 +117,7 @@
     scroll-margin-top: var(--home-header-height);
   }
 
-  .bloomie-home > section {
+  .bloomie-home-sections > section {
     display: grid;
     min-height: 100svh;
     align-content: center;
@@ -87,7 +125,7 @@
     scroll-snap-align: start;
   }
 
-  .bloomie-home > section:first-child {
+  .bloomie-home-sections > section:first-child {
     min-height: calc(100svh - var(--home-header-height));
     scroll-snap-align: none;
   }
