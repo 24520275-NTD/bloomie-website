@@ -20,7 +20,7 @@ export default function HomeHandbook({
     <section
       id="cam-nang"
       aria-labelledby="handbook-heading"
-      className="min-h-0! bg-[#E8F1DD] py-12 md:py-16 lg:py-20! xl:py-24!"
+      className="min-h-0! bg-[#FCF4E4] py-12 md:py-16 lg:py-20! xl:py-24!"
     >
       <div className="mx-auto w-full max-w-[1200px] px-5 md:px-8">
         <div className="mb-8 flex flex-wrap items-end justify-between gap-5">
