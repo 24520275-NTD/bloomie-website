@@ -64,3 +64,42 @@
   outline: 2px solid #245c45;
   outline-offset: 3px;
 }
+
+@media (min-width: 64rem) {
+  .bloomie-storefront:has(> .bloomie-home) {
+    --home-header-height: calc(4.5rem + 1px);
+  }
+
+  .bloomie-storefront:has(> .bloomie-home) > header {
+    min-height: var(--home-header-height);
+    scroll-snap-align: start;
+  }
+
+  .bloomie-home {
+    scroll-margin-top: var(--home-header-height);
+  }
+
+  .bloomie-home > section {
+    display: grid;
+    min-height: 100svh;
+    align-content: center;
+    padding-block: clamp(1.5rem, 4svh, 3rem);
+    scroll-snap-align: start;
+  }
+
+  .bloomie-home > section:first-child {
+    min-height: calc(100svh - var(--home-header-height));
+    scroll-snap-align: none;
+  }
+
+  .bloomie-home #san-pham article img {
+    max-height: max(12rem, calc(100svh - 22rem));
+    object-fit: contain;
+  }
+}
+
+@media (min-width: 64rem) and (prefers-reduced-motion: no-preference) {
+  html:has(.bloomie-home) {
+    scroll-snap-type: y proximity;
+  }
+}

@@ -37,8 +37,8 @@ const secondaryButton = `${button} border border-[#245c45]/40 text-[#245c45] hov
 export default function BloomieHome({ products, productError }: { products: Product[]; productError: string | null }) {
   return (
     <Storefront home productIds={productError ? undefined : products.map(({ id }) => id)}>
-      <main id="top">
-        <section className="mx-auto grid w-full max-w-[1200px] items-center gap-8 px-6 py-8 md:px-8 md:py-12 lg:grid-cols-[minmax(0,11fr)_minmax(0,9fr)] lg:gap-12 xl:py-20">
+      <main id="top" className="bloomie-home">
+        <section className="mx-auto grid w-full max-w-[1200px] items-center gap-8 px-6 py-8 md:px-8 md:py-12 lg:grid-cols-[minmax(0,11fr)_minmax(0,9fr)] lg:gap-12">
           <div className="min-w-0 [container-type:inline-size]">
             <div className="mb-4">
               <span aria-hidden="true" className="relative ml-1 grid size-12 place-items-center text-[#f58220]">
@@ -53,7 +53,7 @@ export default function BloomieHome({ products, productError }: { products: Prod
                 Cùng học hỏi, cùng lớn lên
               </p>
             </div>
-            <h1 className="font-display text-[length:clamp(1.25rem,9cqi,4.5rem)] lg:text-[length:clamp(1.25rem,11.5cqi,4.5rem)] leading-[1.15] font-bold tracking-normal text-[#1f3d33]">
+            <h1 className="font-display text-[length:clamp(1.25rem,9cqi,4.5rem)] lg:text-[length:clamp(1.25rem,min(11.5cqi,9svh),4.5rem)] leading-[1.15] font-bold tracking-normal text-[#1f3d33]">
               <span className="block">Mỗi bé một nhịp,</span>{" "}
               <span className="block text-[#245c45]">Con lớn cùng</span>{" "}
               <span className="relative block w-fit text-[1.64em] leading-none text-[#245c45]">
@@ -137,7 +137,7 @@ export default function BloomieHome({ products, productError }: { products: Prod
           </div>
         </section>
 
-        <section id="cam-nang" className={`${sectionWidth} py-12 md:py-16 lg:grid lg:min-h-svh lg:content-center lg:py-8`} aria-labelledby="handbook-heading">
+        <section id="cam-nang" className={`${sectionWidth} py-12 md:py-16`} aria-labelledby="handbook-heading">
           <div className="mb-7 flex flex-wrap items-end justify-between gap-4">
             <div>
               <h2 id="handbook-heading" className="font-display text-3xl font-bold tracking-tight md:text-4xl">Cẩm nang cho ba mẹ</h2>
