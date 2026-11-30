@@ -11,6 +11,12 @@ const adhdSigns = {
 export const handbookArticles = [
   {
     slug: "khi-nao-nen-gap-chuyen-gia",
+    image: {
+      src: "/cam-nang/khi-nao-nen-gap-chuyen-gia.webp",
+      alt: "Một em nhỏ cùng người thân trao đổi với bác sĩ.",
+      width: 1440,
+      height: 810,
+    },
     title: "Khi nào ba mẹ nên đưa con đi gặp chuyên gia?",
     category: "Hiểu về con",
     summary: "Gợi ý cách ghi lại điều ba mẹ quan sát được và chuẩn bị cho buổi trao đổi với bác sĩ nhi.",
@@ -24,6 +30,12 @@ export const handbookArticles = [
   },
   {
     slug: "con-xem-dien-thoai-bao-lau",
+    image: {
+      src: "/cam-nang/con-xem-dien-thoai-bao-lau.webp",
+      alt: "Một em nhỏ ngồi trước chiếc điện thoại đặt trên bàn.",
+      width: 1440,
+      height: 958,
+    },
     title: "Con xem điện thoại bao lâu là vừa?",
     category: "Thói quen hằng ngày",
     summary: "Ba mẹ có thể xem lại nội dung con xem, ai xem cùng con và những hoạt động đang bị màn hình thay thế.",
@@ -37,6 +49,12 @@ export const handbookArticles = [
   },
   {
     slug: "adhd-la-gi",
+    image: {
+      src: "/cam-nang/adhd-la-gi.webp",
+      alt: "Một em nhỏ đeo kính ngồi cạnh bàn.",
+      width: 1440,
+      height: 1078,
+    },
     title: "Tăng động giảm chú ý (ADHD) là gì?",
     category: "Hiểu về con",
     summary: "Tìm hiểu những khó khăn thường gặp ở trẻ có ADHD và cách trao đổi với chuyên gia khi ba mẹ thấy lo.",
@@ -50,6 +68,12 @@ export const handbookArticles = [
   },
   {
     slug: "adhd-co-phai-luc-nao-cung-tang-dong",
+    image: {
+      src: "/cam-nang/adhd-co-phai-luc-nao-cung-tang-dong.webp",
+      alt: "Hai em nhỏ làm mặt tinh nghịch.",
+      width: 1440,
+      height: 960,
+    },
     title: "ADHD có phải lúc nào cũng “tăng động”?",
     category: "Hiểu về con",
     summary: "Có trẻ chủ yếu khó tập trung. Hiểu các dạng biểu hiện giúp ba mẹ quan sát con cụ thể hơn.",
@@ -63,6 +87,12 @@ export const handbookArticles = [
   },
   {
     slug: "con-cham-hon-khong-co-nghia-la-con-kem-hon",
+    image: {
+      src: "/cam-nang/con-cham-hon-khong-co-nghia-la-con-kem-hon.webp",
+      alt: "Một em nhỏ ôm người lớn.",
+      width: 1440,
+      height: 960,
+    },
     title: "Con chậm hơn không có nghĩa là con kém hơn",
     category: "Đồng hành cùng ba mẹ",
     summary: "Ghi nhận những điều con đã làm được và dùng mốc phát triển để biết lúc nào nên hỏi thêm chuyên gia.",

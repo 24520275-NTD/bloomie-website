@@ -1,21 +1,15 @@
 import { ArrowRight, HeartHandshake, Smartphone, Sprout } from "lucide-react";
-import Image, { type ImageProps } from "next/image";
+import Image from "next/image";
 import Link from "next/link";
 import { featuredHandbookArticles } from "../lib/cam-nang";
 
 const topics = [
-  { icon: Sprout, chip: "bg-[#D5E8CB] text-[#244A32]", cover: "bg-[#E8F1DD]" },
-  { icon: Smartphone, chip: "bg-[#FFF1CB] text-[#654915]", cover: "bg-[#FCF4E4]" },
-  { icon: HeartHandshake, chip: "bg-[#E4F3E9] text-[#245C45]", cover: "bg-[#EEF6E8]" },
+  { icon: Sprout, chip: "bg-[#D5E8CB] text-[#244A32]" },
+  { icon: Smartphone, chip: "bg-[#FFF1CB] text-[#654915]" },
+  { icon: HeartHandshake, chip: "bg-[#E4F3E9] text-[#245C45]" },
 ] as const;
 
-type ArticleImage = Pick<ImageProps, "src" | "alt">;
-
-export default function HomeHandbook({
-  images,
-}: {
-  images?: Partial<Record<string, ArticleImage>>;
-}) {
+export default function HomeHandbook() {
   return (
     <section
       id="cam-nang"
@@ -42,8 +36,8 @@ export default function HomeHandbook({
         <div className="grid gap-5 md:grid-cols-2 lg:auto-rows-fr lg:grid-cols-[1.05fr_1fr]">
           {featuredHandbookArticles.map((article, index) => {
             const featured = index === 0;
-            const { icon: TopicIcon, chip, cover } = topics[index];
-            const image = images?.[article.slug];
+            const { icon: TopicIcon, chip } = topics[index];
+            const { image } = article;
             const titleId = `home-handbook-${article.slug}`;
 
             return (
@@ -53,14 +47,8 @@ export default function HomeHandbook({
                   aria-labelledby={titleId}
                   className={`group flex h-full gap-4 rounded-[32px] border border-[#DCEBD3] bg-white p-4 shadow-sm hover:shadow-md focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#245C45] motion-safe:transition-[translate,box-shadow] motion-safe:duration-200 motion-safe:hover:-translate-y-1 ${featured ? "flex-col sm:p-5" : "flex-col md:flex-row"}`}
                 >
-                  <div className={`relative grid shrink-0 place-items-center overflow-hidden rounded-[24px] ${cover} ${featured ? "h-[240px]" : "h-40 md:size-[120px]"}`}>
-                    {image ? (
-                      <Image src={image.src} alt={image.alt} fill sizes={featured ? "(min-width: 1200px) 530px, (min-width: 1024px) 50vw, 100vw" : "(min-width: 768px) 120px, 100vw"} className="object-cover" />
-                    ) : (
-                      <span aria-hidden="true" className={`grid place-items-center rounded-full bg-white/80 text-[#245C45] ${featured ? "size-24" : "size-14"}`}>
-                        <TopicIcon className={featured ? "size-12" : "size-7"} strokeWidth={1.5} />
-                      </span>
-                    )}
+                  <div className={`relative grid shrink-0 place-items-center overflow-hidden rounded-[24px] bg-[#E8F1DD] ${featured ? "h-[240px]" : "h-40 md:size-[120px]"}`}>
+                    <Image src={image.src} alt={image.alt} fill sizes={featured ? "(min-width: 1200px) 530px, (min-width: 1024px) 50vw, 100vw" : "(min-width: 768px) 120px, 100vw"} className="object-cover" />
                   </div>
 
                   <div className="flex min-w-0 flex-1 flex-col items-start">

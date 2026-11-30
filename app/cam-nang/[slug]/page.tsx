@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import Storefront from "../../components/storefront";
@@ -21,6 +22,14 @@ export default async function HandbookArticlePage({ params }: { params: Promise<
           <p className="text-sm font-semibold text-[#245c45]">{article.category}</p>
           <h1 className="mt-3 font-display text-3xl leading-tight font-bold md:text-5xl">{article.title}</h1>
           <p className="mt-5 text-lg leading-8 text-[#496259]">{article.summary}</p>
+          <Image
+            src={article.image.src}
+            alt={article.image.alt}
+            width={article.image.width}
+            height={article.image.height}
+            sizes="(min-width: 870px) 725px, 90vw"
+            className="mt-6 h-auto w-full rounded-2xl"
+          />
           {article.sections.map(([heading, body]) => (
             <section key={heading} className="mt-8">
               <h2 className="font-display text-xl font-bold">{heading}</h2>
