@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState, type ReactNode } from "react";
 import AccountNav from "./account-nav";
+import SiteSearch from "./site-search";
 import { Icon } from "./bloomie-icon";
 import { useCart } from "../lib/cart";
 import "../home.css";
@@ -71,13 +72,7 @@ export default function Storefront({
               ))}
             </nav>
             <div className="flex items-center gap-1 sm:gap-2 lg:justify-self-center xl:gap-4">
-              <Link
-                href="/san-pham#catalog-search"
-                aria-label="Tìm kiếm sản phẩm"
-                className="grid size-11 place-items-center rounded-full text-[#245c45] transition-colors hover:bg-[#e8f1dd] active:bg-[#dce8d8] focus-visible:ring-3 focus-visible:ring-[#f58220]/50"
-              >
-                <Icon name="search" className="size-7 stroke-2" />
-              </Link>
+              <SiteSearch sections={navigation} />
               <Link
                 href="/gio-hang"
                 aria-current={pathname === "/gio-hang" ? "page" : undefined}

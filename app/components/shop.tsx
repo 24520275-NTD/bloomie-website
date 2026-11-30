@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useState } from "react";
 import { cartQuantityLimit, useCart } from "../lib/cart";
 import type { Product } from "../lib/products";
+import { searchText } from "../lib/search-text";
 import AddToCart from "./add-to-cart";
 import { Icon } from "./bloomie-icon";
 import Storefront from "./storefront";
@@ -17,14 +18,6 @@ const productHref = (id: string) => `/san-pham/${encodeURIComponent(id)}`;
 const priceText = (price: number | null) =>
   price === null ? "Giá đang cập nhật" : currency.format(price);
 const imageColors = ["bg-[#e8f1dd]", "bg-[#f8ead9]", "bg-[#e8f0ec]"];
-
-function searchText(value: string) {
-  return value
-    .toLowerCase()
-    .normalize("NFD")
-    .replace(/\p{M}/gu, "")
-    .replace(/đ/g, "d");
-}
 
 function ProductPhoto({
   product,
