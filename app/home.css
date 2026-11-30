@@ -103,30 +103,32 @@
   outline-color: var(--home-cream);
 }
 
+html:has(.bloomie-home) {
+  --home-header-height: calc(4rem + 1px);
+  scroll-padding-top: var(--home-header-height);
+}
+
+.bloomie-storefront:has(> .bloomie-home) > header {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  min-height: var(--home-header-height);
+}
+
 @media (min-width: 64rem) {
-  .bloomie-storefront:has(> .bloomie-home) {
+  html:has(.bloomie-home) {
     --home-header-height: calc(4.5rem + 1px);
-  }
-
-  .bloomie-storefront:has(> .bloomie-home) > header {
-    min-height: var(--home-header-height);
-    scroll-snap-align: start;
-  }
-
-  .bloomie-home {
-    scroll-margin-top: var(--home-header-height);
   }
 
   .bloomie-home-sections > section {
     display: grid;
-    min-height: 100svh;
+    min-height: calc(100svh - var(--home-header-height));
     align-content: center;
     padding-block: clamp(1.5rem, 4svh, 3rem);
     scroll-snap-align: start;
   }
 
   .bloomie-home-sections > section:first-child {
-    min-height: calc(100svh - var(--home-header-height));
     scroll-snap-align: none;
   }
 
