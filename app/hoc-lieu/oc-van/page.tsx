@@ -7,10 +7,45 @@ export const metadata: Metadata = {
   robots: { index: false },
 };
 
+function VideoBackground() {
+  return (
+    <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
+      <div className="absolute inset-0 mx-auto hidden max-w-[86rem] xl:block">
+        <div className="absolute top-[22%] left-[3%] grid h-44 w-40 -rotate-9 place-items-center rounded-t-full rounded-b-[36px] border border-white/65 bg-[#f9e4dd] text-[#9a6255] 2xl:left-[2%]">
+          <div className="relative flex items-end gap-1 pt-4">
+            <UserRound className="size-12" strokeWidth={1.45} />
+            <Baby className="size-9" strokeWidth={1.45} />
+            <Heart className="absolute -top-3 right-0 size-5 fill-[#efb8aa] text-[#b97867]" strokeWidth={1.4} />
+          </div>
+        </div>
+        <div className="absolute bottom-[16%] left-[5%] flex items-end gap-2 text-[#678960]">
+          <Sprout className="size-12 -rotate-12" strokeWidth={1.3} />
+          <Flower2 className="mb-3 size-7 rotate-12 text-[#bd796a]" strokeWidth={1.35} />
+          <Leaf className="size-6 rotate-18 text-[#80a169]" strokeWidth={1.4} />
+        </div>
+        <div className="absolute top-[17%] right-[5%] grid size-28 rotate-12 place-items-center rounded-full border border-white/70 bg-[#fff1c8] text-[#c47c37]">
+          <Sun className="size-15" strokeWidth={1.3} />
+        </div>
+        <Heart className="absolute top-[48%] right-[8%] size-7 rotate-12 fill-[#f2c6b9] text-[#c58c7c]" strokeWidth={1.2} />
+        <div className="absolute right-[3%] bottom-[15%] flex items-end gap-2 rounded-full bg-[#d9e8cf] px-5 py-4 text-[#668860]">
+          <Leaf className="size-7 -rotate-18" strokeWidth={1.4} />
+          <Flower2 className="mb-1.5 size-9 text-[#b77062]" strokeWidth={1.35} />
+          <Sprout className="size-10 rotate-12" strokeWidth={1.4} />
+        </div>
+      </div>
+      <div className="absolute right-4 bottom-2.5 left-4 flex items-center justify-between text-[#789568] xl:hidden">
+        <Heart className="ml-2 size-4 -rotate-12 fill-[#f0c7bc] text-[#c58c7c]" strokeWidth={1.35} />
+        <Sprout className="mr-2 size-5 rotate-12" strokeWidth={1.45} />
+      </div>
+    </div>
+  );
+}
+
 export default function ScrewKitVideoPage() {
   return (
-    <main className="min-h-svh bg-[#e8f1dd] px-4 py-8 text-[#1f3d33] sm:px-8 sm:py-12">
-      <div className="mx-auto max-w-3xl">
+    <main className="relative min-h-svh bg-[#e8f1dd] px-4 py-8 text-[#1f3d33] sm:px-8 sm:py-12">
+      <VideoBackground />
+      <div className="relative mx-auto max-w-3xl">
         <div className="flex items-center justify-between gap-4">
           <Link
             href="/"
