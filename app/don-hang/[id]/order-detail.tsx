@@ -409,20 +409,23 @@ export default function OrderDetail({ id, productImages, showCompletion }: {
                   <section aria-labelledby="vnpay-demo-heading" className="mt-5 rounded-2xl border border-[#CBDCC2] bg-white">
                     <h3 id="vnpay-demo-heading" className="flex min-h-11 items-center gap-2 px-4 py-3 text-sm font-semibold text-[#245C45]">
                       <QrCode size={18} aria-hidden="true" />
-                      QR VNPay
+                      QR thanh toán thử nghiệm
                       <span className="ml-auto rounded-full bg-[#FFF1C8] px-2 py-1 text-xs text-[#754204]">Minh họa</span>
                     </h3>
                     <figure className="flex flex-col items-center gap-3 border-t border-[#E7EDE2] p-4 text-center">
+                      <p className="rounded-xl bg-[#FFF1C8] px-3 py-2 text-sm font-semibold leading-5 text-[#754204]">
+                        Mã VietQR có thể dùng để chuyển khoản thật. Không chuyển tiền khi thử nghiệm.
+                      </p>
                       <Image
                         src="/vnpay-demo-qr.png"
-                        alt="Mã QR minh họa chứa văn bản VNPAY DEMO"
-                        width={232}
-                        height={232}
+                        alt="Mã VietQR dùng làm ảnh minh họa trong luồng thanh toán thử nghiệm"
+                        width={287}
+                        height={377}
                         unoptimized
                         className="h-auto w-40 max-w-full"
                       />
                       <figcaption className="text-xs leading-5 text-[#4A5568]">
-                        Mã QR chỉ dùng để minh họa. Bấm Hoàn tất đơn hàng để kết thúc quy trình giả lập.
+                        Bấm Hoàn tất đơn hàng để kết thúc quy trình giả lập.
                       </figcaption>
                     </figure>
                   </section>
