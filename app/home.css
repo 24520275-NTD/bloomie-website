@@ -83,7 +83,6 @@
 
 .bloomie-home + footer {
   color: var(--home-cream);
-  border-radius: 0;
   background-color: var(--home-forest);
 }
 
