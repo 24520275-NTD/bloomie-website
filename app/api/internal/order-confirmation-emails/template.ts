@@ -56,7 +56,7 @@ export function orderConfirmation(order: OrderConfirmation, site: URL) {
   const total = formats.currency.format(order.total);
   const payment = paymentInstruction(order.status);
   const completed = order.event === "completed";
-  const learningCode = completed ? null : order.learningActivationCode;
+  const learningCode = completed ? order.learningActivationCode : null;
   const learningUrl = new URL("/hoc-lieu", site).href;
   const learningInstructions = "Đăng nhập Bloomie, nhập mã ở trang Học liệu rồi chọn Kích hoạt học liệu. Sau đó, bạn có thể xem lại trong Học liệu của tôi.";
   const completedAt = completed && order.completedAt ? formats.date.format(new Date(order.completedAt)) : "";
