@@ -2,12 +2,13 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import AddToCart from "../../components/add-to-cart";
 import { Icon } from "../../components/bloomie-icon";
+import FavoriteButton from "../../components/favorite-button";
 import ProductGallery from "../../components/product-gallery";
 import ProductPrice from "../../components/product-price";
 import Storefront from "../../components/storefront";
 import ReviewSection from "../../components/reviews/review-section";
 import { getProducts } from "../../lib/product-catalog";
-import { getProductGalleryImages } from "../../lib/products";
+import { getProductGalleryImages, getShortProductName } from "../../lib/products";
 
 const productDetails: Record<string, {
   summary: string;
@@ -121,9 +122,12 @@ export default async function ProductDetailPage({
           />
 
           <section className="min-w-0">
-            <p className="inline-flex rounded-full bg-[#e8f1dd] px-3 py-1 text-xs font-bold tracking-wide text-[#245c45]">
-              BỘ HỌC LIỆU BLOOMIE
-            </p>
+            <div className="flex flex-wrap items-start justify-between gap-2">
+              <p className="inline-flex rounded-full bg-[#e8f1dd] px-3 py-1 text-xs font-bold tracking-wide text-[#245c45]">
+                BỘ HỌC LIỆU BLOOMIE
+              </p>
+              <FavoriteButton productId={product.id} name={getShortProductName(product.name)} showLabel />
+            </div>
 
             <h1 className="mt-3 text-2xl leading-snug font-bold text-[#1f3d33] md:text-[1.75rem] lg:text-[2rem]">
               {" "}

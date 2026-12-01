@@ -81,8 +81,12 @@ export default function AccountForm({ signup = false, confirmationFailed = false
       } else {
         const { error } = await supabase.auth.signInWithPassword({ email, password });
         if (error) throw error;
-        const fromCreator = new URLSearchParams(window.location.search).get("from") === "creator";
-        router.replace(fromCreator ? "/creator/dang-ky" : "/");
+        const params = new URLSearchParams(window.location.search);
+        const productId = params.get("favorite");
+        if (params.get("from") === "creator") router.replace("/creator/dang-ky");
+        else if (productId && /^[a-z0-9][a-z0-9_-]{0,127}$/i.test(productId)) {
+          router.replace(`/san-pham/${encodeURIComponent(productId)}`);
+        } else router.replace("/");
         return;
       }
 

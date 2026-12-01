@@ -8,6 +8,7 @@ import { getShortProductName, type Product } from "../lib/products";
 import { searchText } from "../lib/search-text";
 import AddToCart from "./add-to-cart";
 import { Icon } from "./bloomie-icon";
+import FavoriteButton from "./favorite-button";
 import ProductPrice from "./product-price";
 import Storefront from "./storefront";
 
@@ -114,7 +115,7 @@ function Catalog({ products }: { products: Product[] }) {
           {visible.map((product, index) => (
             <article
               key={product.id}
-              className="flex min-w-0 flex-col rounded-[30px] border border-[#dee7d8] bg-white p-3 shadow-[0_6px_24px_rgba(31,61,51,.04)]"
+              className="relative flex min-w-0 flex-col rounded-[30px] border border-[#dee7d8] bg-white p-3 shadow-[0_6px_24px_rgba(31,61,51,.04)]"
             >
               <Link
                 href={productHref(product.id)}
@@ -123,6 +124,7 @@ function Catalog({ products }: { products: Product[] }) {
               >
                 <ProductPhoto product={product} catalog />
               </Link>
+              <FavoriteButton productId={product.id} name={getShortProductName(product.name)} className="absolute top-4 right-4 z-10 text-right" />
               <div className="flex flex-1 flex-col px-3 pt-4 pb-2">
                 <h2 className="font-display text-[1.45rem] leading-tight font-bold break-words">
                   <Link

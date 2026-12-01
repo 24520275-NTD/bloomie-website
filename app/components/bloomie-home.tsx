@@ -6,6 +6,7 @@ import learningPhoto from "../../public/assets/bo-dung-cu-hoc-tap.png";
 import { getShortProductName, type Product } from "../lib/products";
 import AddToCart from "./add-to-cart";
 import { Icon } from "./bloomie-icon";
+import FavoriteButton from "./favorite-button";
 import HomeHandbook from "./home-handbook";
 import ProductPrice from "./product-price";
 import Storefront from "./storefront";
@@ -44,7 +45,8 @@ async function HomeProductCards({ catalog }: { catalog: Catalog }) {
   ) : products.length ? (
     <div className="grid gap-5 md:grid-cols-3">
       {products.slice(0, 3).map((product) => (
-        <article key={product.id} className="flex min-w-0 flex-col rounded-[32px] border border-[#DCEBD3] bg-white p-3 shadow-sm">
+        <article key={product.id} className="relative flex min-w-0 flex-col rounded-[32px] border border-[#DCEBD3] bg-white p-3 shadow-sm">
+          <FavoriteButton productId={product.id} name={getShortProductName(product.name)} className="absolute top-4 right-4 z-10 text-right" />
           <Link href={`/san-pham/${encodeURIComponent(product.id)}`} className="group block rounded-[22px] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#245c45]">
             {product.image?.startsWith("/") && !product.image.startsWith("//") && (
               <Image src={product.image} alt="" width={640} height={640} sizes="(max-width: 767px) 90vw, (min-width: 1200px) 355px, 33vw" className="block h-auto w-full rounded-[22px]" />

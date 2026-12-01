@@ -7,10 +7,13 @@ import type { User } from "@supabase/supabase-js";
 import AccountForm from "../components/account-form";
 import Storefront from "../components/storefront";
 import { useCart } from "../lib/cart";
+import { useFavorites } from "../lib/favorites";
+import type { Product } from "../lib/products";
 import { defaultShippingAddressKey, parseShippingAddress } from "../lib/shipping-address";
 import { createClient, hasSupabaseConfig } from "../lib/supabase-browser";
 
 import { AccountSidebar, CreatorCard, StatCard, type MenuItemData } from "./AccountPanels";
+import AccountFavorites from "./account-favorites";
 import ChangePasswordForm from "./change-password-form";
 import OrderCard, { type Order } from "./OrderCard";
 import "../home.css";
@@ -47,9 +50,13 @@ type OrderResult = {
 export default function AccountDashboard({
   confirmationFailed,
   productImages,
+  products,
+  catalogError,
 }: {
   confirmationFailed: boolean;
   productImages: Record<string, string>;
+  products: Product[];
+  catalogError: string | null;
 }) {
   const [supabase] = useState(() =>
     hasSupabaseConfig ? createClient() : null,
@@ -60,6 +67,7 @@ export default function AccountDashboard({
   const [signingOut, setSigningOut] = useState(false);
   const [message, setMessage] = useState("");
   const { cart, ownerId, ready, storageUnavailable } = useCart();
+  const favorites = useFavorites();
   const userId = user?.id;
   const [orderPage, setOrderPage] = useState(0);
   const [orderFilter, setOrderFilter] = useState<OrderFilter>("all");
@@ -198,15 +206,16 @@ export default function AccountDashboard({
     : null;
   const pending = accountOrders?.pending ?? null;
   const total = accountOrders?.total ?? null;
+  const favoriteCount = favorites.userId === user.id && favorites.status === "ready" ? favorites.ids.length : null;
   const stats = [
     { label: "ĐANG XỬ LÝ", value: pending, description: pending === null ? "Đơn hàng đang xử lý" : `${pending} đơn đang xử lý`, icon: Package },
-    { label: "YÊU THÍCH", value: null, description: "Chưa có dữ liệu", icon: Heart },
+    { label: "YÊU THÍCH", value: favoriteCount, description: "Sản phẩm đã lưu", icon: Heart },
     { label: "ĐIỂM BLOOMIE", value: null, description: "Chưa có dữ liệu", icon: Star },
   ];
   const menu: { label: string; items: MenuItemData[] }[] = [
     { label: "MUA SẮM", items: [
       { id: "don-hang", label: "Đơn hàng của tôi", icon: Package },
-      { label: "Yêu thích", icon: Heart },
+      { id: "yeu-thich", label: "Yêu thích", icon: Heart, detail: favoriteCount === null ? undefined : `${favoriteCount} món` },
       { href: "/gio-hang", label: "Giỏ hàng", icon: ShoppingBag, detail: cartCount === null ? undefined : `${cartCount} món` },
     ] },
     { label: "TÀI KHOẢN", items: [
@@ -390,6 +399,7 @@ export default function AccountDashboard({
               )}
             </section>
 
+            <AccountFavorites userId={user.id} favorites={favorites} products={products} catalogError={catalogError} />
             <CreatorCard creator={creator} />
           </div>
         </div>

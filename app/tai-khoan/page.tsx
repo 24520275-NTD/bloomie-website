@@ -9,7 +9,7 @@ export default async function AccountPage({
 }: {
   searchParams: Promise<{ confirmation?: string | string[] }>;
 }) {
-  const [{ confirmation }, { products }] = await Promise.all([
+  const [{ confirmation }, { products, error }] = await Promise.all([
     searchParams,
     getProducts("browse"),
   ]);
@@ -22,6 +22,8 @@ export default async function AccountPage({
     <AccountDashboard
       confirmationFailed={confirmation === "failed"}
       productImages={productImages}
+      products={products}
+      catalogError={error}
     />
   );
 }
