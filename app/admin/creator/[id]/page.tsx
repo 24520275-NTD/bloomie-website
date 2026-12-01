@@ -11,6 +11,7 @@ import { createClient } from "../../../lib/supabase-browser";
 import CreatorAvatar from "../creator-avatar";
 import CreatorPartnership from "../creator-partnership";
 import type { Application } from "../../../creator/dang-ky/creator-fields";
+import { useCreatorAdminSessionVersion } from "../use-creator-admin-session-version";
 
 type CreatorProfile = {
   id: string;
@@ -34,8 +35,18 @@ type CreatorProfile = {
 };
 
 export default function CreatorProfilePage() {
-  const { id } = useParams<{ id: string }>();
   const [supabase] = useState(() => createClient());
+  const sessionVersion = useCreatorAdminSessionVersion(supabase);
+
+  return <CreatorProfileContent key={sessionVersion} supabase={supabase} />;
+}
+
+function CreatorProfileContent({
+  supabase,
+}: {
+  supabase: ReturnType<typeof createClient>;
+}) {
+  const { id } = useParams<{ id: string }>();
   const [profile, setProfile] = useState<CreatorProfile | null>(null);
   const [message, setMessage] = useState("Đang tải hồ sơ…");
 

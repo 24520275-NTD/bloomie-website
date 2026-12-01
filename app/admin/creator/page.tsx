@@ -18,6 +18,7 @@ import CreatorEvaluation from "./creator-evaluation";
 import CreatorIntakeForm from "./creator-intake-form";
 import CreatorReviewWindows from "./creator-review-windows";
 import { creatorRubric } from "./creator-rubric";
+import { useCreatorAdminSessionVersion } from "./use-creator-admin-session-version";
 
 const labels = {
   pending: "Chờ xét duyệt",
@@ -46,6 +47,16 @@ type Application = {
 
 export default function CreatorAdminPage() {
   const [supabase] = useState(() => createClient());
+  const sessionVersion = useCreatorAdminSessionVersion(supabase);
+
+  return <CreatorAdminContent key={sessionVersion} supabase={supabase} />;
+}
+
+function CreatorAdminContent({
+  supabase,
+}: {
+  supabase: ReturnType<typeof createClient>;
+}) {
   const [applications, setApplications] = useState<Application[]>([]);
   const [listVersion, setListVersion] = useState(0);
   const [progressById, setProgressById] = useState<Record<
