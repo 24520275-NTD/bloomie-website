@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useParams } from "next/navigation";
-import { useEffect, useState } from "react";
+import { Fragment, useEffect, useState } from "react";
 import CreatorProfileReview from "../creator-profile-review";
 import CreatorEvidenceLinks from "../creator-evidence-links";
 import CreatorCollaborations from "../creator-collaborations";
@@ -12,6 +12,8 @@ import CreatorAvatar from "../creator-avatar";
 import CreatorPartnership from "../creator-partnership";
 import type { Application } from "../../../creator/dang-ky/creator-fields";
 import { useCreatorAdminSessionVersion } from "../use-creator-admin-session-version";
+import AdminLayout from "../admin-layout";
+import { AdminPageHeader, DataCard } from "../admin-ui";
 
 type CreatorProfile = {
   id: string;
@@ -98,116 +100,151 @@ function CreatorProfileContent({
 
   const currentProfile = profile?.id === id ? profile : null;
 
+  const backLink = (
+    <Link href="/admin/creator" className="cl-button">
+      ← Về danh sách Creator
+    </Link>
+  );
+
+  if (!currentProfile) {
+    return (
+      <main className="cl-access">
+        <DataCard className="mx-auto max-w-2xl space-y-4">
+          {backLink}
+          {message && <p role="status">{message}</p>}
+        </DataCard>
+      </main>
+    );
+  }
+
   return (
-    <main className="min-h-screen bg-[#fffdf8] px-5 py-8 text-[#243c32]">
-      <div className="mx-auto max-w-3xl">
-        <Link href="/admin/creator" className="underline">
-          ← Về danh sách Creator
-        </Link>
+    <AdminLayout>
+      <AdminPageHeader
+        title={currentProfile.full_name}
+        description={`${currentProfile.channel_name} · ${currentProfile.platform}`}
+        actions={backLink}
+      />
 
-        {message && (
-          <p role="status" className="mt-4">
-            {message}
-          </p>
-        )}
+      <div className="grid w-full min-w-0 max-w-5xl gap-4">
+        <Fragment key={currentProfile.id}>
+          <CreatorAvatar
+            applicationId={currentProfile.id}
+            fullName={currentProfile.full_name}
+            supabase={supabase}
+          />
 
-        {currentProfile && (
-          <>
-            <h1 className="mt-6 text-3xl font-bold">
-              {currentProfile.full_name}
-            </h1>
-            <p className="mt-2">
-              {currentProfile.channel_name} · {currentProfile.platform}
+          <DataCard className="cl-profile">
+            <h2 className="font-semibold">Thông tin liên hệ và kênh</h2>
+            <dl className="mt-3 grid gap-3 wrap-anywhere sm:grid-cols-2">
+              <div>
+                <dt className="font-medium">Email</dt>
+                <dd>{currentProfile.contact_email}</dd>
+              </div>
+              <div>
+                <dt className="font-medium">Điện thoại</dt>
+                <dd>{currentProfile.phone}</dd>
+              </div>
+              <div>
+                <dt className="font-medium">Đường dẫn kênh</dt>
+                <dd>{currentProfile.channel_url}</dd>
+              </div>
+              <div>
+                <dt className="font-medium">Lĩnh vực nội dung</dt>
+                <dd>{currentProfile.content_field}</dd>
+              </div>
+              <div>
+                <dt className="font-medium">Người theo dõi</dt>
+                <dd>
+                  {currentProfile.followers?.toLocaleString("vi-VN") ??
+                    "Chưa cung cấp"}
+                </dd>
+              </div>
+            </dl>
+          </DataCard>
+
+          <DataCard className="cl-profile space-y-3">
+            <h2 className="font-semibold">Giới thiệu và chuyên môn</h2>
+            <p className="whitespace-pre-wrap">
+              {currentProfile.introduction || "Chưa có giới thiệu."}
             </p>
+            <p className="whitespace-pre-wrap">
+              {currentProfile.professional_background ||
+                "Chưa bổ sung chuyên môn và kinh nghiệm."}
+            </p>
+          </DataCard>
 
-            <CreatorAvatar
-              applicationId={currentProfile.id}
-              fullName={currentProfile.full_name}
-              supabase={supabase}
-            />
-
-            <section className="mt-5 rounded-xl border border-green-200 bg-white p-4">
-              <h2 className="font-semibold">Thông tin liên hệ và kênh</h2>
-              <dl className="mt-3 grid gap-3 break-words sm:grid-cols-2">
-                <div>
-                  <dt className="font-medium">Email</dt>
-                  <dd>{currentProfile.contact_email}</dd>
-                </div>
-                <div>
-                  <dt className="font-medium">Điện thoại</dt>
-                  <dd>{currentProfile.phone}</dd>
-                </div>
-                <div>
-                  <dt className="font-medium">Đường dẫn kênh</dt>
-                  <dd>{currentProfile.channel_url}</dd>
-                </div>
-                <div>
-                  <dt className="font-medium">Lĩnh vực nội dung</dt>
-                  <dd>{currentProfile.content_field}</dd>
-                </div>
-                <div>
-                  <dt className="font-medium">Người theo dõi</dt>
-                  <dd>{currentProfile.followers?.toLocaleString("vi-VN") ?? "Chưa cung cấp"}</dd>
-                </div>
-              </dl>
-            </section>
-
-            <section className="mt-5 space-y-3 rounded-xl border border-green-200 bg-white p-4">
-              <h2 className="font-semibold">Giới thiệu và chuyên môn</h2>
-              <p className="whitespace-pre-wrap">
-                {currentProfile.introduction || "Chưa có giới thiệu."}
-              </p>
-              <p className="whitespace-pre-wrap">
-                {currentProfile.professional_background ||
-                  "Chưa bổ sung chuyên môn và kinh nghiệm."}
-              </p>
-            </section>
-
-            {currentProfile.registration_details && <section className="mt-5 rounded-xl border border-green-200 bg-white p-4">
+          {currentProfile.registration_details && (
+            <DataCard className="cl-profile">
               <h2 className="font-semibold">Thông tin đăng ký bổ sung</h2>
-              <dl className="mt-3 grid gap-3 wrap-break-word sm:grid-cols-2">
+              <dl className="mt-3 grid gap-3 wrap-anywhere sm:grid-cols-2">
                 {[
                   ["Tỉnh/thành", currentProfile.registration_details.province],
-                  ["Địa chỉ nhận bộ mẫu", currentProfile.registration_details.sample_address],
-                  ["Khán giả chính", currentProfile.registration_details.audience],
-                  ["Đang trực tiếp dạy trẻ", currentProfile.registration_details.teaching],
-                  ["Từng hợp tác", currentProfile.registration_details.collaborated],
+                  [
+                    "Địa chỉ nhận bộ mẫu",
+                    currentProfile.registration_details.sample_address,
+                  ],
+                  [
+                    "Khán giả chính",
+                    currentProfile.registration_details.audience,
+                  ],
+                  [
+                    "Đang trực tiếp dạy trẻ",
+                    currentProfile.registration_details.teaching,
+                  ],
+                  [
+                    "Từng hợp tác",
+                    currentProfile.registration_details.collaborated,
+                  ],
                   ["Thương hiệu", currentProfile.registration_details.brand],
-                  ["Link bài hợp tác", currentProfile.registration_details.collaboration_url],
-                  ["Nội dung tiêu biểu", currentProfile.registration_details.samples?.join("\n")],
+                  [
+                    "Link bài hợp tác",
+                    currentProfile.registration_details.collaboration_url,
+                  ],
+                  [
+                    "Nội dung tiêu biểu",
+                    currentProfile.registration_details.samples?.join("\n"),
+                  ],
                   ["Link video minh chứng", currentProfile.evidence_video_url],
-                ].filter(([,value]) => value).map(([label,value]) => <div key={label}><dt className="font-medium">{label}</dt><dd className="whitespace-pre-wrap">{value}</dd></div>)}
+                ]
+                  .filter(([, value]) => value)
+                  .map(([label, value]) => (
+                    <div key={label}>
+                      <dt className="font-medium">{label}</dt>
+                      <dd className="whitespace-pre-wrap">{value}</dd>
+                    </div>
+                  ))}
               </dl>
-            </section>}
+            </DataCard>
+          )}
 
-            <CreatorQualifications
-              key={currentProfile.id}
-              applicationId={currentProfile.id}
-              supabase={supabase}
-            />
+          <CreatorQualifications
+            applicationId={currentProfile.id}
+            supabase={supabase}
+          />
 
-            <CreatorProfileReview
-              key={currentProfile.id}
-              applicationId={currentProfile.id}
-              userId={currentProfile.user_id}
-              supabase={supabase}
-            />
-            <CreatorEvidenceLinks
-              key={currentProfile.id}
-              applicationId={currentProfile.id}
-              supabase={supabase}
-            />
-            <CreatorCollaborations
-              key={currentProfile.id}
-              applicationId={currentProfile.id}
-              supabase={supabase}
-            />
-            <CreatorPartnership key={currentProfile.id} db={supabase} applicationId={currentProfile.id}
-              group={currentProfile.partnership_group} rate={currentProfile.affiliate_rate_bps}
-              fee={currentProfile.partnership_fee_vnd} code={currentProfile.referral_code} />
-          </>
-        )}
+          <CreatorProfileReview
+            applicationId={currentProfile.id}
+            userId={currentProfile.user_id}
+            supabase={supabase}
+          />
+          <CreatorEvidenceLinks
+            applicationId={currentProfile.id}
+            supabase={supabase}
+          />
+          <CreatorCollaborations
+            applicationId={currentProfile.id}
+            supabase={supabase}
+          />
+          <CreatorPartnership
+            db={supabase}
+            applicationId={currentProfile.id}
+            group={currentProfile.partnership_group}
+            rate={currentProfile.affiliate_rate_bps}
+            fee={currentProfile.partnership_fee_vnd}
+            code={currentProfile.referral_code}
+          />
+        </Fragment>
       </div>
-    </main>
+    </AdminLayout>
   );
 }
