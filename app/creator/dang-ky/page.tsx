@@ -313,11 +313,6 @@ export default function CreatorRegistrationPage() {
           <Link className="cr-back" href="/">
             <ArrowLeft size={17} /> Trang chủ Bloomie
           </Link>
-          {application && (
-            <a href="#creator-profile" className="cr-back">
-              Hồ sơ Creator <ArrowRight size={15} />
-            </a>
-          )}
         </div>
         {loading ? (
           <div className="cr-card" role="status">
