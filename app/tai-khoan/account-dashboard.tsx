@@ -11,6 +11,7 @@ import { defaultShippingAddressKey, parseShippingAddress } from "../lib/shipping
 import { createClient, hasSupabaseConfig } from "../lib/supabase-browser";
 
 import { AccountSidebar, CreatorCard, StatCard, type MenuItemData } from "./AccountPanels";
+import ChangePasswordForm from "./change-password-form";
 import OrderCard, { type Order } from "./OrderCard";
 import "../home.css";
 import "./account-dashboard.css";
@@ -31,7 +32,7 @@ const creator = {
   title: "Chương trình Bloomie Creator",
   description: "Đăng ký hợp tác hoặc xem tiến độ xét duyệt hồ sơ Creator của bạn.",
 };
-type Dialog = { title: string; description?: string; edit?: "name" | "address"; orderId?: string; userId: string };
+type Dialog = { title: string; description?: string; edit?: "name" | "address" | "password"; orderId?: string; userId: string };
 
 type OrderResult = {
   userId: string;
@@ -220,7 +221,11 @@ export default function AccountDashboard({
         },
       },
       { label: "Thông báo", icon: Bell },
-      { label: "Cài đặt & Bảo mật", icon: Settings },
+      {
+        label: "Cài đặt & Bảo mật",
+        icon: Settings,
+        onClick: () => setDialog({ title: "Cài đặt & Bảo mật", edit: "password", userId: activeUserId }),
+      },
     ] },
     { label: "CỘNG TÁC", items: [
       { href: "/creator/dang-ky", label: "Hồ sơ Creator", icon: Sparkles },
@@ -390,15 +395,21 @@ export default function AccountDashboard({
         </div>
       </div>
 
-      <dialog ref={dialogRef} onClose={() => setDialog(null)} aria-labelledby="account-dialog-title" className="acct-card fixed inset-0 m-auto w-[calc(100%_-_2rem)] max-w-md bg-white p-6 text-[#1F3D33] backdrop:bg-[#1F3D33]/45">
+      <dialog ref={dialogRef} onClose={() => setDialog(null)} aria-labelledby="account-dialog-title" className="acct-card fixed inset-0 m-auto max-h-[calc(100dvh_-_2rem)] w-[calc(100%_-_2rem)] max-w-md overflow-y-auto bg-white p-6 text-[#1F3D33] backdrop:bg-[#1F3D33]/45">
         {accountDialog && (
           <>
             <div className="flex items-start justify-between gap-4">
               <h2 id="account-dialog-title" className="acct-heading text-2xl font-bold">{accountDialog.title}</h2>
               <button type="button" aria-label="Đóng hộp thoại" onClick={() => dialogRef.current?.close()} className="grid size-8 shrink-0 place-items-center rounded-full hover:bg-[#E8F1DD]"><X size={18} aria-hidden="true" /></button>
             </div>
-            {accountDialog.edit ? (
-              <form onSubmit={(event) => void saveProfile(event, accountDialog.edit!)} className="mt-4 space-y-3">
+            {accountDialog.edit === "password" ? (
+              supabase && <ChangePasswordForm supabase={supabase} email={user.email} userId={user.id} />
+            ) : accountDialog.edit ? (
+              <form onSubmit={(event) => {
+                if (accountDialog.edit === "address" || accountDialog.edit === "name") {
+                  void saveProfile(event, accountDialog.edit);
+                }
+              }} className="mt-4 space-y-3">
                 <fieldset disabled={savingProfile} className="space-y-3">
                   {accountDialog.edit === "address" ? (
                     <>
