@@ -6,6 +6,7 @@ import { useEffect, useState } from "react";
 import { createClient } from "../../lib/supabase-browser";
 import CreatorEvaluation from "./creator-evaluation";
 import CreatorIntakeForm from "./creator-intake-form";
+import CreatorReviewWindows from "./creator-review-windows";
 import { creatorRubric } from "./creator-rubric";
 
 const labels = {
@@ -273,6 +274,8 @@ export default function CreatorAdminPage() {
             />
           )}
         </header>
+
+        {allowed && <CreatorReviewWindows db={supabase} />}
 
         <p role="status" className={message ? "mt-4 text-sm" : "sr-only"}>
           {message}

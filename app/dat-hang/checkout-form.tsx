@@ -4,6 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { orderCardClass, orderColumnsClass, orderSummaryClass } from "../components/order-layout";
+import { getReferralVisit } from "../components/creator-referral";
 import { getCartOwnerId, useCart } from "../lib/cart";
 import type { Product } from "../lib/products";
 import { defaultShippingAddressKey, parseShippingAddress } from "../lib/shipping-address";
@@ -83,6 +84,8 @@ export default function CheckoutForm({ products }: { products: Product[] }) {
     }
 
     const fields = new FormData(event.currentTarget);
+    const creatorCode = String(fields.get("creator_code") ?? "").trim();
+    const referralVisit = getReferralVisit();
     const selectedMethod = fields.get("payment_method");
     const paymentMethod = selectedMethod === "cod" || selectedMethod === "vnpay_demo" ? selectedMethod : "wallet";
     const payload = {
@@ -115,16 +118,24 @@ export default function CheckoutForm({ products }: { products: Product[] }) {
         return;
       }
 
-      const key = JSON.stringify([user.id, payload, paymentMethod]);
+      const key = JSON.stringify([user.id, payload, paymentMethod, creatorCode, referralVisit]);
       if (request.current?.key !== key) {
         request.current = { key, id: crypto.randomUUID() };
       }
 
-      const { data, error } = await supabase.rpc("create_order", {
+      const orderRequest = {
         p_request_id: request.current.id,
         ...payload,
-        ...(paymentMethod === "wallet" ? {} : { p_payment_method: paymentMethod }),
-      });
+      };
+      const { data, error } = creatorCode || referralVisit
+        ? await supabase.rpc("create_order_with_creator", {
+            ...orderRequest, p_payment_method: paymentMethod,
+            p_creator_code: creatorCode || null, p_referral_visit: referralVisit,
+          })
+        : await supabase.rpc("create_order", {
+            ...orderRequest,
+            ...(paymentMethod === "wallet" ? {} : { p_payment_method: paymentMethod }),
+          });
 
       if (error) {
         setMessage(
@@ -269,6 +280,10 @@ export default function CheckoutForm({ products }: { products: Product[] }) {
                   placeholder="Số nhà, tên đường, phường/xã và tỉnh/thành phố"
                   className="bloomie-field mt-2 py-3 font-normal"
                 />
+              </label>
+              <label className="block min-w-0 text-sm font-semibold sm:col-span-2">
+                Mã giới thiệu Creator (không bắt buộc)
+                <input name="creator_code" maxLength={32} autoComplete="off" spellCheck={false} className="bloomie-field mt-2 font-normal" placeholder="Nhập mã nếu bạn có" />
               </label>
             </div>
           </section>

@@ -1,7 +1,8 @@
 import { timingSafeEqual } from "node:crypto";
 import { setTimeout as delay } from "node:timers/promises";
 import { createClient } from "@supabase/supabase-js";
-import { getOrderEmailSender } from "./delivery";
+import { sendCreatorNotice } from "./creator-notices";
+import { getBloomieEmailSender, getOrderEmailSender } from "./delivery";
 import { orderConfirmation, type OrderConfirmation } from "./template";
 
 export const runtime = "nodejs";
@@ -21,6 +22,12 @@ export async function POST(request: Request) {
   const siteUrl = process.env.BLOOMIE_SITE_URL;
 
   if (!supabaseUrl || !serviceKey || !sendEmail || !siteUrl) {
+    console.error("Order email configuration incomplete", {
+      supabaseUrl: Boolean(supabaseUrl),
+      serviceKey: Boolean(serviceKey),
+      emailSender: Boolean(sendEmail),
+      siteUrl: Boolean(siteUrl),
+    });
     return Response.json({ message: "Chưa cấu hình email xác nhận đơn hàng." }, { status: 503 });
   }
 
@@ -38,6 +45,12 @@ export async function POST(request: Request) {
       fetch: (input, init) => fetch(input, { ...init, signal: AbortSignal.timeout(5_000) }),
     },
   });
+  if (new URL(request.url).searchParams.get("queue") === "creator") {
+    const sendCreatorEmail = getBloomieEmailSender();
+    if (!sendCreatorEmail) return new Response(null, { status: 503 });
+    return sendCreatorNotice(db, site, sendCreatorEmail);
+  }
+
   const { data, error } = await db.rpc("claim_order_confirmation_emails");
   if (error) {
     console.error("Không lấy được hàng đợi email đơn hàng.", error.code);
@@ -61,8 +74,20 @@ export async function POST(request: Request) {
         continue;
       }
       sent++;
-    } catch {
-      console.error("Chưa xử lý được email đơn hàng.", order.orderId);
+    } catch (error) {
+      const smtp = error as { code?: unknown; responseCode?: unknown } | null;
+      const code = smtp?.code;
+      const responseCode = smtp?.responseCode;
+      console.error("Order email delivery failed", {
+        orderId: order.orderId,
+        event: order.event ?? "placed",
+        code: typeof code === "string" &&
+          ["EAUTH", "ECONNECTION", "ETIMEDOUT", "ESOCKET", "EDNS", "EENVELOPE", "EMESSAGE", "ETLS"].includes(code)
+          ? code
+          : "UNKNOWN",
+        smtpStatus: typeof responseCode === "number" && Number.isInteger(responseCode) &&
+          responseCode >= 400 && responseCode <= 599 ? responseCode : undefined,
+      });
     } finally {
       // Space provider requests so a batch stays within the default send rate.
       await delay(550);

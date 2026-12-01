@@ -4,6 +4,17 @@ import type { OrderConfirmation, orderConfirmation } from "./template";
 type Email = ReturnType<typeof orderConfirmation>;
 
 export function getOrderEmailSender() {
+  const send = getBloomieEmailSender();
+  if (!send) return null;
+  return (order: OrderConfirmation, email: Email) => send(
+    order.email,
+    `${order.event === "completed" ? "bloomie-order-completion" : "bloomie-order-confirmation"}/${order.orderId}`,
+    `bloomie.order.${order.event === "completed" ? "completed." : ""}${order.orderId}`,
+    email,
+  );
+}
+
+export function getBloomieEmailSender() {
   const provider = process.env.BLOOMIE_ORDER_EMAIL_PROVIDER ?? "resend";
 
   if (provider === "gmail") {
@@ -23,11 +34,11 @@ export function getOrderEmailSender() {
       disableUrlAccess: true,
     });
 
-    return async (order: OrderConfirmation, email: Email) => {
+    return async (recipient: string, _deliveryKey: string, messageKey: string, email: Email) => {
       const result = await transport.sendMail({
         from: { name: "Bloomie", address: user },
-        to: { name: "", address: order.email },
-        messageId: `<bloomie.order.${order.event === "completed" ? "completed." : ""}${order.orderId}@gmail.com>`,
+        to: { name: "", address: recipient },
+        messageId: `<${messageKey}@gmail.com>`,
         ...email,
       });
       if (!result.accepted.length) throw new Error("Recipient not accepted by Gmail");
@@ -39,19 +50,19 @@ export function getOrderEmailSender() {
   const from = process.env.BLOOMIE_ORDER_EMAIL_FROM;
   if (provider !== "resend" || !apiKey || !from) return null;
 
-  return async (order: OrderConfirmation, email: Email) => {
+  return async (recipient: string, deliveryKey: string, _messageKey: string, email: Email) => {
     const response = await fetch("https://api.resend.com/emails", {
       method: "POST",
       headers: {
         Authorization: `Bearer ${apiKey}`,
         "Content-Type": "application/json",
-        "Idempotency-Key": `${order.event === "completed" ? "bloomie-order-completion" : "bloomie-order-confirmation"}/${order.orderId}`,
+        "Idempotency-Key": deliveryKey,
       },
-      body: JSON.stringify({ from, to: [order.email], ...email }),
+      body: JSON.stringify({ from, to: [recipient], ...email }),
       signal: AbortSignal.timeout(4_000),
     });
     if (!response.ok) {
-      console.error("Resend chưa nhận email đơn hàng.", order.orderId, response.status);
+      console.error("Resend từ chối yêu cầu gửi email.", response.status);
       throw new Error("Resend rejected the email");
     }
 

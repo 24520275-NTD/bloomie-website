@@ -9,6 +9,8 @@ import CreatorCollaborations from "../creator-collaborations";
 import CreatorQualifications from "../creator-qualifications";
 import { createClient } from "../../../lib/supabase-browser";
 import CreatorAvatar from "../creator-avatar";
+import CreatorPartnership from "../creator-partnership";
+import type { Application } from "../../../creator/dang-ky/creator-fields";
 
 type CreatorProfile = {
   id: string;
@@ -23,6 +25,12 @@ type CreatorProfile = {
   followers: number;
   introduction: string | null;
   professional_background: string | null;
+  registration_details?: Application["registration_details"];
+  evidence_video_url?: string | null;
+  partnership_group?: string | null;
+  affiliate_rate_bps?: number | null;
+  partnership_fee_vnd?: number | null;
+  referral_code?: string | null;
 };
 
 export default function CreatorProfilePage() {
@@ -57,9 +65,7 @@ export default function CreatorProfilePage() {
 
         const { data, error } = await supabase
           .from("creator_applications")
-          .select(
-            "id,user_id,full_name,channel_name,platform,contact_email,phone,channel_url,content_field,followers,introduction,professional_background",
-          )
+          .select("*")
           .eq("id", id)
           .maybeSingle();
 
@@ -130,7 +136,7 @@ export default function CreatorProfilePage() {
                 </div>
                 <div>
                   <dt className="font-medium">Người theo dõi</dt>
-                  <dd>{currentProfile.followers.toLocaleString("vi-VN")}</dd>
+                  <dd>{currentProfile.followers?.toLocaleString("vi-VN") ?? "Chưa cung cấp"}</dd>
                 </div>
               </dl>
             </section>
@@ -145,6 +151,23 @@ export default function CreatorProfilePage() {
                   "Chưa bổ sung chuyên môn và kinh nghiệm."}
               </p>
             </section>
+
+            {currentProfile.registration_details && <section className="mt-5 rounded-xl border border-green-200 bg-white p-4">
+              <h2 className="font-semibold">Thông tin đăng ký bổ sung</h2>
+              <dl className="mt-3 grid gap-3 wrap-break-word sm:grid-cols-2">
+                {[
+                  ["Tỉnh/thành", currentProfile.registration_details.province],
+                  ["Địa chỉ nhận bộ mẫu", currentProfile.registration_details.sample_address],
+                  ["Khán giả chính", currentProfile.registration_details.audience],
+                  ["Đang trực tiếp dạy trẻ", currentProfile.registration_details.teaching],
+                  ["Từng hợp tác", currentProfile.registration_details.collaborated],
+                  ["Thương hiệu", currentProfile.registration_details.brand],
+                  ["Link bài hợp tác", currentProfile.registration_details.collaboration_url],
+                  ["Nội dung tiêu biểu", currentProfile.registration_details.samples?.join("\n")],
+                  ["Link video minh chứng", currentProfile.evidence_video_url],
+                ].filter(([,value]) => value).map(([label,value]) => <div key={label}><dt className="font-medium">{label}</dt><dd className="whitespace-pre-wrap">{value}</dd></div>)}
+              </dl>
+            </section>}
 
             <CreatorQualifications
               key={currentProfile.id}
@@ -168,6 +191,9 @@ export default function CreatorProfilePage() {
               applicationId={currentProfile.id}
               supabase={supabase}
             />
+            <CreatorPartnership key={currentProfile.id} db={supabase} applicationId={currentProfile.id}
+              group={currentProfile.partnership_group} rate={currentProfile.affiliate_rate_bps}
+              fee={currentProfile.partnership_fee_vnd} code={currentProfile.referral_code} />
           </>
         )}
       </div>

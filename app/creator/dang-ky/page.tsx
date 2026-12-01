@@ -1,556 +1,557 @@
 "use client";
 
+import { ArrowLeft, ArrowRight, Check, CircleCheck } from "lucide-react";
 import Link from "next/link";
-import Image from "next/image";
-import creatorHero from "../../../public/assets/bo-dung-cu-hoc-tap.png";
-import { useEffect, useState } from "react";
-import type { SubmitEvent } from "react";
-import CreatorEvidence from "../../components/creator-evidence";
-import { createClient } from "../../lib/supabase-browser";
-import "../../home.css";
+import { useEffect, useRef, useState, type FormEvent } from "react";
+import { useRouter } from "next/navigation";
+import { createClient, hasSupabaseConfig } from "../../lib/supabase-browser";
+import {
+  getCreatorReviewWindows,
+  type ReviewWindows,
+} from "../../lib/creator-review-windows";
+import CreatorDocuments from "./creator-documents";
+import {
+  dateTime,
+  httpsUrl,
+  profileCode,
+  stages,
+  statusLabels,
+  type Application,
+} from "./creator-fields";
+import CreatorForm, { CreatorIntro } from "./creator-form";
+import CreatorPartner from "./creator-partner";
+import "./creator.css";
 
-type Application = {
-  id: string;
-  full_name: string;
-  contact_email: string;
-  phone: string;
-  channel_name: string;
-  platform: string;
-  followers: number | null;
-  content_field: string;
+function Progress({
+  status,
+  reviewDays,
+}: {
   status: string;
-};
-
-const applicationFields =
-  "id,full_name,contact_email,phone,channel_name,platform,followers,content_field,status";
-
-const statusLabels: Record<string, string> = {
-  pending: "Chờ xét duyệt",
-  reviewing: "Đang xem xét",
-  approved: "Đã duyệt",
-  rejected: "Chưa được duyệt",
-};
-
-const fields = [
-  { name: "full_name", label: "Họ và tên", type: "text", min: 2, max: 100 },
-  { name: "channel_name", label: "Tên kênh", type: "text", min: 1, max: 150 },
-  {
-    name: "contact_email",
-    label: "Email liên hệ",
-    type: "email",
-    min: 3,
-    max: 254,
-  },
-  { name: "phone", label: "Số điện thoại", type: "tel", min: 8, max: 25 },
-  {
-    name: "channel_url",
-    label: "Đường dẫn kênh (https://)",
-    type: "url",
-    min: 1,
-    max: 1000,
-  },
-  {
-    name: "content_field",
-    label: "Lĩnh vực nội dung",
-    type: "text",
-    min: 1,
-    max: 300,
-  },
-];
-
-const platforms = ["TikTok", "Facebook", "YouTube", "Instagram"];
-
-const inputStyle =
-  "mt-2 w-full rounded-xl border border-green-200 bg-white px-4 py-3 text-[#243c32]";
+  reviewDays?: number | null;
+}) {
+  const current = status === "pending" ? 1 : status === "reviewing" ? 2 : 3;
+  return (
+    <ol className="cr-steps" aria-label="Tiến trình hồ sơ">
+      {stages.map((stage, index) => (
+        <li
+          className="cr-step"
+          key={stage}
+          data-reached={index <= current}
+          data-passed={index < current}
+          aria-current={index === current ? "step" : undefined}
+        >
+          <span>
+            {index < current || status === "approved" ? (
+              <Check size={16} />
+            ) : (
+              index + 1
+            )}
+          </span>
+          <strong>{stage}</strong>
+          {status !== "approved" && (
+            <small>
+              {index < current
+                ? "Đã xong"
+                : index === current
+                  ? "Bạn đang ở đây"
+                  : index === 3
+                    ? "Qua email và tại đây"
+                    : reviewDays == null
+                      ? "Bloomie sẽ thông báo"
+                      : `Khoảng ${reviewDays} ngày làm việc`}
+              {index === current && index === 2 && reviewDays != null && (
+                <span className="block">Khoảng {reviewDays} ngày làm việc</span>
+              )}
+            </small>
+          )}
+        </li>
+      ))}
+    </ol>
+  );
+}
 
 export default function CreatorRegistrationPage() {
-  const [supabase] = useState(() => createClient());
-  const [loading, setLoading] = useState(true);
-  const [userId, setUserId] = useState<string | null>(null);
-  const [userEmail, setUserEmail] = useState("");
-  const [application, setApplication] = useState<Application | null>(null);
+  const router = useRouter();
+  const [db] = useState(() => (hasSupabaseConfig ? createClient() : null));
+  const [user, setUser] = useState<{ id: string; email?: string } | null>(null);
+  const [application, setApplication] = useState<
+    (Application & { evidence_video_url?: string | null }) | null
+  >(null);
+  const [loading, setLoading] = useState(Boolean(db));
+  const [failed, setFailed] = useState(false);
+  const [editing, setEditing] = useState(false);
   const [busy, setBusy] = useState(false);
+  const inFlight = useRef(false);
+  const [uploading, setUploading] = useState(false);
   const [message, setMessage] = useState("");
-  const [loadFailed, setLoadFailed] = useState(false);
-  const [contentField, setContentField] = useState("");
-  const [hasEvidence, setHasEvidence] = useState(false);
+  const [messageType, setMessageType] = useState<"status" | "alert">("status");
+  const [receipt, setReceipt] = useState(false);
+  const [video, setVideo] = useState("");
+  const [reviewWindows, setReviewWindows] = useState<ReviewWindows | null>(
+    null,
+  );
 
   useEffect(() => {
+    if (!db) return;
     let active = true;
+    void getCreatorReviewWindows(db)
+      .then((windows) => {
+        if (active) setReviewWindows(windows);
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, [db]);
 
+  useEffect(() => {
+    if (!db) return;
+    let active = true;
     async function load() {
+      if (!db) return;
       try {
-        const { data, error } = await supabase.auth.getUser();
-        if (!active || error || !data.user) return;
-
-        setUserId(data.user.id);
-        setUserEmail(data.user.email ?? "");
-
-        const result = await supabase
+        const {
+          data: { user },
+        } = await db.auth.getUser();
+        if (!active || !user) return;
+        setUser(user);
+        const result = await db
           .from("creator_applications")
-          .select(applicationFields)
-          .eq("user_id", data.user.id)
+          .select("*")
+          .eq("user_id", user.id)
           .maybeSingle();
-
         if (result.error) throw result.error;
-        if (active) setApplication(result.data);
+        if (active) {
+          setApplication(result.data);
+          setVideo(result.data?.evidence_video_url ?? "");
+          let lookup: string | null = null;
+          try {
+            lookup = sessionStorage.getItem("bloomie-creator-lookup");
+            sessionStorage.removeItem("bloomie-creator-lookup");
+          } catch {
+            /* The signed-in profile is still available. */
+          }
+          if (lookup) {
+            const [code, email] = JSON.parse(lookup) as [string, string];
+            if (
+              !result.data ||
+              profileCode(result.data.id).slice(1) !== code ||
+              result.data.contact_email.toLowerCase() !== email
+            ) {
+              setMessageType("alert");
+              setMessage("Mã và email không khớp với hồ sơ của tài khoản này.");
+            } else {
+              setMessage("Đã mở hồ sơ.");
+            }
+          }
+        }
       } catch {
         if (active) {
-          setLoadFailed(true);
-          setMessage("Chưa tải được hồ sơ. Hãy tải lại trang trước khi gửi.");
+          setFailed(true);
+          setMessageType("alert");
+          setMessage("Chưa tải được hồ sơ. Hãy tải lại trang.");
         }
       } finally {
         if (active) setLoading(false);
       }
     }
-
     void load();
-
     return () => {
       active = false;
     };
-  }, [supabase]);
+  }, [db]);
 
-  async function submit(event: SubmitEvent<HTMLFormElement>) {
-    event.preventDefault();
-    if (busy) return;
+  function notify(text: string, type: "status" | "alert" = "status") {
+    setMessageType(type);
+    setMessage(text);
+  }
 
-    const values = new FormData(event.currentTarget);
-    const text = (name: string) => String(values.get(name) ?? "").trim();
-    const followers = Number(text("followers"));
-    const channelUrl = text("channel_url");
-
-    if (!channelUrl.startsWith("https://")) {
-      setMessage("Đường dẫn kênh cần bắt đầu bằng https://.");
+  async function save(payload: Record<string, unknown>) {
+    if (!db || !user || inFlight.current || failed) {
+      notify(
+        db
+          ? "Hãy đăng nhập để gửi hồ sơ."
+          : "Trang chưa kết nối được với dịch vụ đăng ký.",
+        "alert",
+      );
       return;
     }
-
-    if (!Number.isSafeInteger(followers) || followers < 0) {
-      setMessage("Số người theo dõi phải là số nguyên từ 0 trở lên.");
-      return;
-    }
-
+    inFlight.current = true;
     setBusy(true);
-    setMessage("");
-
+    notify("");
     try {
-      const { data, error: authError } = await supabase.auth.getUser();
-
-      if (authError || !data.user || data.user.id !== userId) {
-        setUserId(null);
-        setMessage("Vui lòng đăng nhập lại trước khi gửi hồ sơ.");
-        return;
-      }
-
-      const payload = {
-        user_id: data.user.id,
-        full_name: text("full_name"),
-        channel_name: text("channel_name"),
-        contact_email: text("contact_email"),
-        phone: text("phone"),
-        platform: text("platform"),
-        channel_url: channelUrl,
-        content_field: text("content_field"),
-        followers,
-        introduction: text("introduction"),
-        professional_background: text("professional_background"),
-      };
-
-      const { data: createdApplication, error } = await supabase
+      const { data: id, error } = await db.rpc("save_creator_registration", {
+        p_application: payload,
+      });
+      if (error) throw error;
+      const { data, error: loadError } = await db
         .from("creator_applications")
-        .insert(payload)
-        .select(applicationFields)
+        .select("*")
+        .eq("id", id)
         .single();
-
-      if (error) {
-        if (error.code === "23505") {
-          setLoadFailed(true);
-          setMessage(
-            "Tài khoản đã gửi hồ sơ. Hãy tải lại trang để xem trạng thái.",
-          );
-        } else {
-          setMessage(`Chưa gửi được hồ sơ: ${error.message}`);
-        }
+      if (loadError) {
+        setFailed(true);
+        notify(
+          "Thông tin đã được lưu. Hãy tải lại trang để mở hồ sơ.",
+          "alert",
+        );
         return;
       }
-
-      setApplication(createdApplication);
-      setMessage("Hồ sơ đã được gửi thành công.");
-    } catch {
-      setMessage("Kết nối bị gián đoạn. Hãy tải lại trang để kiểm tra hồ sơ.");
+      if (!application) setReceipt(true);
+      else notify("Đã lưu thông tin hồ sơ.");
+      setApplication(data);
+      setVideo(data.evidence_video_url ?? "");
+      setEditing(false);
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    } catch (error) {
+      const problem = error as { code?: string; message?: string };
+      notify(
+        problem.code === "P0001"
+          ? (problem.message ?? "Hãy kiểm tra thông tin đã nhập.")
+          : problem.code === "23505"
+            ? "Tài khoản đã có hồ sơ. Hãy tải lại trang."
+            : "Chưa lưu được hồ sơ. Hãy thử lại.",
+        "alert",
+      );
     } finally {
+      inFlight.current = false;
       setBusy(false);
     }
   }
 
+  async function saveEvidence(submit: boolean) {
+    if (!db || !application || inFlight.current || uploading) return;
+    const url = video.trim() ? httpsUrl(video.trim()) : null;
+    if (video.trim() && !url) {
+      notify("Link video cần bắt đầu bằng https://.", "alert");
+      return;
+    }
+    inFlight.current = true;
+    setBusy(true);
+    notify("");
+    try {
+      const { error } = await db.rpc("update_creator_evidence", {
+        p_video_url: url?.href ?? null,
+        p_submit: submit,
+      });
+      if (error) throw error;
+      setApplication({
+        ...application,
+        evidence_video_url: url?.href ?? null,
+        status: submit ? "reviewing" : application.status,
+      });
+      setVideo(url?.href ?? "");
+      notify(
+        submit
+          ? "Hồ sơ đã được gửi để Bloomie xét duyệt."
+          : "Đã lưu link video minh chứng.",
+      );
+      if (submit) window.scrollTo({ top: 0, behavior: "smooth" });
+    } catch {
+      notify(
+        "Chưa cập nhật được hồ sơ. Hãy tải lại trang để kiểm tra trạng thái.",
+        "alert",
+      );
+    } finally {
+      inFlight.current = false;
+      setBusy(false);
+    }
+  }
+
+  function findProfile(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const form = new FormData(event.currentTarget);
+    const code = String(form.get("code") ?? "")
+      .trim()
+      .replace(/^#/, "")
+      .toUpperCase();
+    const email = String(form.get("email") ?? "")
+      .trim()
+      .toLowerCase();
+    if (!user) {
+      try {
+        sessionStorage.setItem(
+          "bloomie-creator-lookup",
+          JSON.stringify([code, email]),
+        );
+      } catch {
+        /* Login still works without browser storage. */
+      }
+      router.push("/dang-nhap?from=creator");
+      return;
+    }
+    if (
+      !application ||
+      profileCode(application.id).slice(1) !== code ||
+      application.contact_email.toLowerCase() !== email
+    ) {
+      notify(
+        "Không tìm thấy hồ sơ khớp với mã và email này trong tài khoản.",
+        "alert",
+      );
+      return;
+    }
+    notify("Đã mở hồ sơ.");
+    document.getElementById("creator-profile")?.scrollIntoView();
+  }
+
+  const details = application?.registration_details;
+  const editable = application?.status === "pending";
+  const notice = message && (
+    <p
+      role={messageType}
+      className={messageType === "alert" ? "cr-error" : "cr-notice mt-3"}
+    >
+      {message}
+    </p>
+  );
+
   return (
-    <main className="bloomie-storefront min-h-screen bg-[#f8f7f2] px-4 py-6 text-[#1f3d33] sm:px-8 sm:py-8">
-      <div className="mx-auto max-w-[1120px]">
-        <Link
-          href="/"
-          className="inline-flex rounded-full border border-[#dce4d9] px-3 py-1.5 text-xs font-semibold hover:bg-white"
-        >
-          ← Trang chủ Bloomie
-        </Link>
-
-        <div className="mt-6 grid items-start gap-6 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-8">
-          <div>
-            <p className="inline-flex rounded-full bg-[#e8f1dd] px-3 py-1 text-xs font-bold tracking-wide text-[#24543f]">
-              CỘNG ĐỒNG CREATOR BLOOMIE
-            </p>
-            <h1 className="mt-2 text-3xl font-bold leading-tight tracking-tight sm:text-4xl">
-              Đăng ký trở thành Creator
-            </h1>
-            <p className="mt-3 text-sm leading-6 text-[#526d5f]">
-              Giới thiệu kênh, lĩnh vực hoạt động và kinh nghiệm của bạn để
-              Bloomie xem xét cơ hội hợp tác.
-            </p>
-
-            <section className="relative mt-6 rounded-3xl bg-[#e4efe2] p-5 sm:p-6">
-              <span
-                aria-hidden="true"
-                className="absolute right-3 top-3 z-10 grid size-10 place-items-center rounded-2xl bg-[#b85b21] text-lg text-white"
-              >
-                ✦
-              </span>
-              <Image
-                src={creatorHero}
-                alt="Bộ học liệu sáng tạo Bloomie"
-                className="aspect-[1.86] w-full rounded-2xl object-cover"
-                sizes="(min-width: 1024px) 420px, 100vw"
-                priority
-              />
-              <h2 className="mt-5 text-xl font-bold">Mỗi ngày một khám phá</h2>
-              <p className="mt-1 text-sm leading-6 text-[#526d5f]">
-                Chơi vui, học thật, lớn lên tự tin.
-              </p>
-              <ul className="mt-4 space-y-3 border-t border-[#d1dfd0] pt-4 text-sm">
-                {[
-                  "Trải nghiệm sớm các bộ học liệu tuyển chọn",
-                  "Tự do sáng tạo theo chất riêng của kênh",
-                  "Trao đổi rõ ràng về hình thức hợp tác",
-                ].map((benefit) => (
-                  <li key={benefit} className="flex items-center gap-3">
-                    <span
-                      aria-hidden="true"
-                      className="grid size-8 shrink-0 place-items-center rounded-full bg-white font-semibold"
-                    >
-                      ✓
-                    </span>
-                    {benefit}
-                  </li>
-                ))}
-              </ul>
-            </section>
+    <main className="creator-page">
+      <div className="cr-wrap">
+        <div className="cr-spread">
+          <Link className="cr-back" href="/">
+            <ArrowLeft size={17} /> Trang chủ Bloomie
+          </Link>
+          {application && (
+            <a href="#creator-profile" className="cr-back">
+              Hồ sơ Creator <ArrowRight size={15} />
+            </a>
+          )}
+        </div>
+        {loading ? (
+          <div className="cr-card" role="status">
+            Đang kiểm tra hồ sơ Creator…
           </div>
-
-          <section className="min-w-0 rounded-3xl border border-[#e2e8df] bg-white p-5 shadow-sm sm:p-8">
-            <header className="border-b border-[#e5ebe2] pb-4">
-              <h2 className="text-xl font-bold sm:text-2xl">
-                {application ? "Hồ sơ của bạn" : "Thông tin đăng ký hợp tác"}
-              </h2>
-              {!application && (
-                <p className="mt-2 text-xs leading-5 text-[#526d5f]">
-                  Các mục có dấu <span className="text-[#a45527]">*</span> là
-                  bắt buộc.
-                </p>
-              )}
-            </header>
-
-            {loading ? (
-              <p role="status" className="mt-5">
-                Đang kiểm tra hồ sơ…
-              </p>
-            ) : loadFailed ? null : !userId ? (
-              <div className="mt-5 space-y-4">
-                <p>Bạn cần đăng nhập trước khi gửi hồ sơ.</p>
-                <Link
-                  href="/tai-khoan"
-                  className="inline-flex rounded-full bg-[#24543f] px-5 py-3 text-sm font-semibold text-white"
-                >
-                  Đăng nhập / Đăng ký
-                </Link>
-                <p className="text-sm text-[#526d5f]">
-                  Sau khi đăng nhập, quay lại trang này để đăng ký Creator.
-                </p>
-              </div>
-            ) : application ? (
-              <div className="mt-5 space-y-5">
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <p className="text-sm text-[#526d5f]">
-                    Mã hồ sơ{" "}
-                    <strong className="text-[#24543f]">
-                      #{application.id.slice(0, 8).toUpperCase()}
-                    </strong>
+        ) : application && user && db ? (
+          <>
+            {receipt && (
+              <div className="cr-notice flex items-start gap-3" role="status">
+                <CircleCheck size={22} />
+                <div>
+                  <strong>Hồ sơ đã được gửi thành công</strong>
+                  <p>
+                    Bloomie sẽ gửi mã hồ sơ tới email liên hệ của bạn. Đăng nhập
+                    bằng tài khoản đã gửi để mở lại hồ sơ bất cứ lúc nào.
                   </p>
-
-                  <span
-                    className={`rounded-full px-3 py-1 text-xs font-semibold ${
-                      application.status === "approved"
-                        ? "bg-[#e7f2df] text-[#24543f]"
-                        : application.status === "rejected"
-                          ? "bg-[#fbe9e6] text-[#8e3028]"
-                          : "bg-[#fff2cd] text-[#774c13]"
-                    }`}
-                  >
-                    {statusLabels[application.status] ?? application.status}
-                  </span>
                 </div>
-
-                <ol
-                  aria-label="Tiến trình hồ sơ"
-                  className="grid grid-cols-2 gap-3 rounded-2xl border border-[#e5ebe2] bg-[#fffdf8] p-4 sm:grid-cols-4 sm:gap-2"
-                >
-                  {[
-                    "Gửi hồ sơ",
-                    "Bổ sung minh chứng",
-                    "Bloomie xem xét",
-                    "Kết quả",
-                  ].map((label, index) => {
-                    const currentStep =
-                      application.status === "approved" ||
-                      application.status === "rejected"
-                        ? 3
-                        : application.status === "reviewing" || hasEvidence
-                          ? 2
-                          : 1;
-
-                    return (
-                      <li
-                        key={label}
-                        aria-current={
-                          index === currentStep ? "step" : undefined
-                        }
-                        className="text-center text-xs font-medium"
-                      >
-                        <span
-                          aria-hidden="true"
-                          className={`mx-auto mb-2 grid size-8 place-items-center rounded-full border ${
-                            index <= currentStep
-                              ? "border-[#24543f] bg-[#24543f] text-white"
-                              : "border-[#dce4d9] bg-white text-[#526d5f]"
-                          }`}
-                        >
-                          {index < currentStep ? "✓" : index + 1}
-                        </span>
-                        {label}
-                      </li>
-                    );
-                  })}
-                </ol>
-
-                <section className="rounded-2xl border border-[#e2e8df] bg-[#f0f6eb] p-4 sm:p-5">
-                  <h3 className="mb-4 text-xs font-bold uppercase tracking-wide text-[#24543f]">
-                    Thông tin đã cung cấp
-                  </h3>
-
-                  <dl className="grid gap-x-5 gap-y-4 sm:grid-cols-2">
-                    {[
-                      ["Họ và tên", application.full_name],
-                      ["Email liên hệ", application.contact_email],
-                      ["Số điện thoại", application.phone],
-                      ["Tên kênh / Fanpage", application.channel_name],
-                      [
-                        "Nền tảng và lượt theo dõi",
-                        [
-                          application.platform,
-                          application.followers?.toLocaleString("vi-VN"),
-                        ]
-                          .filter(Boolean)
-                          .join(" · "),
-                      ],
-                      ["Lĩnh vực nội dung", application.content_field],
-                    ].map(([label, value]) => (
-                      <div key={label} className="min-w-0">
-                        <dt className="text-xs text-[#526d5f]">{label}</dt>
-                        <dd className="mt-1 wrap-break-word text-sm font-semibold">
-                          {value || "Chưa bổ sung"}
-                        </dd>
-                      </div>
-                    ))}
-                  </dl>
-                </section>
-
-                <CreatorEvidence
-                  key={userId}
-                  userId={userId}
-                  canUpload
-                  onEvidenceChange={setHasEvidence}
+              </div>
+            )}
+            <section id="creator-profile" className="cr-card">
+              <div className="cr-spread">
+                <h1 className="text-3xl">Hồ sơ của bạn</h1>
+                <span data-status={application.status} className="cr-status">
+                  {statusLabels[application.status] ?? application.status}
+                </span>
+              </div>
+              <p className="mt-2">
+                Mã hồ sơ <strong>{profileCode(application.id)}</strong> ·{" "}
+                {application.decision_at
+                  ? `${application.status === "approved" ? "Duyệt lúc" : "Có kết quả lúc"} ${dateTime.format(new Date(application.decision_at))}`
+                  : `Gửi lúc ${dateTime.format(new Date(application.created_at))}`}
+              </p>
+              <Progress
+                status={application.status}
+                reviewDays={reviewWindows?.application_days}
+              />
+            </section>
+            {notice}
+            {application.status === "approved" ? (
+              <CreatorPartner
+                db={db}
+                applicationId={application.id}
+                draftDays={reviewWindows?.draft_days}
+                sampleAddress={details?.sample_address}
+              />
+            ) : editing && editable ? (
+              <div className="mt-4">
+                <CreatorForm
+                  key={application.id}
+                  application={application}
+                  email={user.email ?? ""}
+                  busy={busy || failed}
+                  onSave={save}
+                  onCancel={() => {
+                    setEditing(false);
+                    notify("");
+                  }}
                 />
               </div>
             ) : (
-              <form
-                onSubmit={submit}
-                className="mt-5 grid gap-4 sm:grid-cols-2"
-              >
-                {fields
-                  .filter((field) => field.name !== "content_field")
-                  .map((field) => (
-                    <label
-                      key={field.name}
-                      className={`block text-sm font-semibold ${
-                        field.name === "channel_url" ? "sm:col-span-2" : ""
-                      }`}
-                    >
-                      {field.label} <span className="text-[#a45527]">*</span>
-                      <input
-                        name={field.name}
-                        type={field.type}
-                        required
-                        minLength={field.min}
-                        maxLength={field.max}
-                        defaultValue={
-                          field.name === "contact_email" ? userEmail : ""
-                        }
-                        placeholder={
-                          {
-                            full_name: "Ví dụ: Nguyễn Minh Anh",
-                            channel_name: "Ví dụ: Mẹ Bắp & Sóc",
-                            contact_email: "ban@example.com",
-                            phone: "0912 345 678",
-                            channel_url: "https://tiktok.com/@kenhcuaban",
-                          }[
-                            field.name as
-                              | "full_name"
-                              | "channel_name"
-                              | "contact_email"
-                              | "phone"
-                              | "channel_url"
+              <>
+                <div className="cr-portal-grid">
+                  <section className="cr-card cr-summary">
+                    <h2>Thông tin đã cung cấp</h2>
+                    <dl>
+                      {[
+                        ["Họ và tên", application.full_name],
+                        [
+                          "Email · Số điện thoại",
+                          [application.contact_email, application.phone]
+                            .filter(Boolean)
+                            .join(" · "),
+                        ],
+                        ["Tỉnh/thành", details?.province],
+                        ["Địa chỉ nhận bộ mẫu", details?.sample_address],
+                        [
+                          "Kênh",
+                          [
+                            application.channel_name,
+                            application.platform,
+                            application.followers == null
+                              ? ""
+                              : `${application.followers.toLocaleString("vi-VN")} người theo dõi`,
                           ]
-                        }
-                        className={inputStyle}
+                            .filter(Boolean)
+                            .join(" · "),
+                        ],
+                        ["Đường dẫn kênh", application.channel_url],
+                        [
+                          "Lĩnh vực · Khán giả chính",
+                          [application.content_field, details?.audience]
+                            .filter(Boolean)
+                            .join(" · "),
+                        ],
+                        [
+                          "Vai trò · Chuyên ngành",
+                          details
+                            ? [
+                                details.role,
+                                details.specialty,
+                                details.degree,
+                              ].join(" · ")
+                            : application.professional_background,
+                        ],
+                        [
+                          "Kinh nghiệm với trẻ",
+                          details &&
+                            `${details.years} năm · ${details.teaching === "Có" ? "Trực tiếp dạy" : "Không trực tiếp dạy"} tại trường, trung tâm`,
+                        ],
+                      ]
+                        .filter(([, value]) => value)
+                        .map(([label, value]) => (
+                          <div key={label}>
+                            <dt>{label}</dt>
+                            <dd>
+                              {label === "Đường dẫn kênh" &&
+                              typeof value === "string" &&
+                              httpsUrl(value) ? (
+                                <a
+                                  className="underline"
+                                  href={value}
+                                  target="_blank"
+                                  rel="noreferrer"
+                                >
+                                  {value}
+                                </a>
+                              ) : (
+                                value
+                              )}
+                            </dd>
+                          </div>
+                        ))}
+                    </dl>
+                    {editable && (
+                      <>
+                        <button
+                          className="cr-secondary"
+                          onClick={() => {
+                            setEditing(true);
+                            notify("");
+                          }}
+                          disabled={busy || uploading}
+                        >
+                          Sửa thông tin
+                        </button>
+                        <small>
+                          Sửa được đến khi hồ sơ chuyển sang bước Bloomie xem
+                          xét.
+                        </small>
+                      </>
+                    )}
+                  </section>
+                  <CreatorDocuments
+                    db={db}
+                    userId={user.id}
+                    applicationId={application.id}
+                    editable={editable}
+                    video={video}
+                    setVideo={setVideo}
+                    onSaveVideo={() => void saveEvidence(false)}
+                    busy={busy}
+                    onUploadChange={setUploading}
+                  />
+                </div>
+                {editable && (
+                  <div className="cr-card cr-spread cr-review-footer">
+                    <p>
+                      Bạn có thể gửi khi chưa đủ minh chứng. Sau khi gửi, hồ sơ
+                      chuyển sang bước Bloomie xem xét và không sửa được nữa.
+                    </p>
+                    <button
+                      type="button"
+                      className="cr-primary"
+                      disabled={busy || uploading}
+                      onClick={() => void saveEvidence(true)}
+                    >
+                      Gửi hồ sơ để xét duyệt <ArrowRight size={17} />
+                    </button>
+                  </div>
+                )}
+              </>
+            )}
+          </>
+        ) : (
+          <>
+            {!user && (
+              <div className="cr-notice cr-spread">
+                <p>Đăng nhập để gửi hồ sơ và theo dõi kết quả.</p>
+                <Link className="cr-secondary" href="/dang-nhap?from=creator">
+                  Đăng nhập / Đăng ký
+                </Link>
+              </div>
+            )}
+            <div className="cr-layout">
+              <CreatorIntro reviewDays={reviewWindows?.application_days} />
+              <div>
+                {notice}
+                <CreatorForm
+                  email={user?.email ?? ""}
+                  busy={busy || failed}
+                  onSave={save}
+                />
+                <details className="cr-card mt-4">
+                  <summary className="font-bold">
+                    Tìm lại hồ sơ bằng mã và email
+                  </summary>
+                  <form onSubmit={findProfile} className="cr-actions">
+                    <label className="cr-field">
+                      <span>Mã hồ sơ</span>
+                      <input
+                        name="code"
+                        maxLength={9}
+                        placeholder="#0D6B5DB9"
+                        required
                       />
                     </label>
-                  ))}
-
-                <div className="sm:col-span-2">
-                  <label
-                    htmlFor="creator-content-field"
-                    className="text-sm font-semibold"
-                  >
-                    Lĩnh vực nội dung <span className="text-[#a45527]">*</span>
-                  </label>
-                  <div className="mt-2 flex flex-wrap gap-2">
-                    {[
-                      "Nuôi dạy con",
-                      "Mỹ thuật & Thủ công",
-                      "STEM & Khám phá",
-                      "Sách & Học liệu",
-                    ].map((topic) => (
-                      <button
-                        key={topic}
-                        type="button"
-                        aria-pressed={contentField === topic}
-                        onClick={() => setContentField(topic)}
-                        className={`rounded-full border px-3 py-1.5 text-xs font-medium ${
-                          contentField === topic
-                            ? "border-[#24543f] bg-[#24543f] text-white"
-                            : "border-[#e2e8df] bg-[#f8f7f2] hover:bg-[#e4efe2]"
-                        }`}
-                      >
-                        {topic}
-                      </button>
-                    ))}
-                  </div>
-                  <input
-                    id="creator-content-field"
-                    name="content_field"
-                    value={contentField}
-                    onChange={(event) => setContentField(event.target.value)}
-                    placeholder="Chọn nhanh hoặc nhập lĩnh vực của bạn"
-                    maxLength={300}
-                    required
-                    className={inputStyle}
-                  />
-                </div>
-
-                <label className="block text-sm font-semibold">
-                  Nền tảng chính <span className="text-[#a45527]">*</span>
-                  <select
-                    name="platform"
-                    required
-                    defaultValue=""
-                    className={inputStyle}
-                  >
-                    <option value="" disabled>
-                      Chọn nền tảng
-                    </option>
-                    {platforms.map((platform) => (
-                      <option key={platform} value={platform}>
-                        {platform}
-                      </option>
-                    ))}
-                  </select>
-                </label>
-
-                <label className="block text-sm font-semibold">
-                  Số người theo dõi <span className="text-[#a45527]">*</span>
-                  <input
-                    name="followers"
-                    type="number"
-                    min={0}
-                    max={Number.MAX_SAFE_INTEGER}
-                    step={1}
-                    required
-                    defaultValue={0}
-                    className={inputStyle}
-                  />
-                </label>
-
-                <label className="block text-sm font-semibold sm:col-span-2">
-                  Giới thiệu kênh
-                  <textarea
-                    name="introduction"
-                    rows={3}
-                    maxLength={3000}
-                    placeholder="Chia sẻ ngắn về bạn và đối tượng khán giả của kênh…"
-                    className={inputStyle}
-                  />
-                </label>
-
-                <label className="block text-sm font-semibold sm:col-span-2">
-                  Học vấn, chuyên môn và kinh nghiệm
-                  <textarea
-                    name="professional_background"
-                    rows={3}
-                    maxLength={5000}
-                    placeholder="Chia sẻ kinh nghiệm hoặc các chiến dịch bạn từng tham gia…"
-                    className={inputStyle}
-                  />
-                </label>
-
-                <label className="flex items-start gap-2 text-xs leading-5 sm:col-span-2">
-                  <input
-                    type="checkbox"
-                    required
-                    className="mt-1 accent-[#24543f]"
-                  />
-                  Tôi đồng ý gửi thông tin để Bloomie xem xét hồ sơ và liên hệ
-                  hợp tác.
-                </label>
-
-                <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[#e5ebe2] pt-4 sm:col-span-2">
-                  <p className="text-xs text-[#526d5f]">
-                    Bloomie sẽ liên hệ qua email bạn cung cấp.
-                  </p>
-                  <button
-                    type="submit"
-                    disabled={busy}
-                    className="rounded-full bg-[#24543f] px-6 py-3 text-sm font-semibold text-white hover:bg-[#1b4433] disabled:opacity-50"
-                  >
-                    {busy ? "Đang gửi…" : "Gửi hồ sơ đăng ký →"}
-                  </button>
-                </div>
-              </form>
-            )}
-
-            {message && (
-              <p role="status" className="mt-4 text-sm">
-                {message}
-              </p>
-            )}
-          </section>
-        </div>
+                    <label className="cr-field grow">
+                      <span>Email liên hệ</span>
+                      <input
+                        name="email"
+                        type="email"
+                        maxLength={254}
+                        required
+                      />
+                    </label>
+                    <button type="submit" className="cr-secondary self-end">
+                      Mở hồ sơ
+                    </button>
+                  </form>
+                </details>
+              </div>
+            </div>
+          </>
+        )}
       </div>
     </main>
   );

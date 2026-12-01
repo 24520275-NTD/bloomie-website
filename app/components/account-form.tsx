@@ -81,7 +81,8 @@ export default function AccountForm({ signup = false, confirmationFailed = false
       } else {
         const { error } = await supabase.auth.signInWithPassword({ email, password });
         if (error) throw error;
-        router.replace("/");
+        const fromCreator = new URLSearchParams(window.location.search).get("from") === "creator";
+        router.replace(fromCreator ? "/creator/dang-ky" : "/");
         return;
       }
 

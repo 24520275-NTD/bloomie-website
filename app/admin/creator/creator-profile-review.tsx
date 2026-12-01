@@ -14,7 +14,7 @@ export default function CreatorProfileReview({
   supabase: ReturnType<typeof createClient>;
 }) {
   const [note, setNote] = useState("");
-  const [reviews, setReviews] = useState<Record<string, string>>({});
+  const [reviews, setReviews] = useState<Record<string, { status: string; reason: string }>>({});
   const [evidenceDetails, setEvidenceDetails] = useState<
     Record<
       string,
@@ -42,7 +42,7 @@ export default function CreatorProfileReview({
             .maybeSingle(),
           supabase
             .from("creator_evidence_reviews")
-            .select("object_id,verification_status")
+            .select("object_id,verification_status,rejection_reason")
             .eq("application_id", applicationId),
           supabase.rpc("list_creator_evidence_details", {
             p_application_id: applicationId,
@@ -58,9 +58,9 @@ export default function CreatorProfileReview({
         setNote(notes.data?.note ?? "");
         setReviews(
           Object.fromEntries(
-            (evidence.data ?? []).map(({ object_id, verification_status }) => [
+            (evidence.data ?? []).map(({ object_id, verification_status, rejection_reason }) => [
               object_id,
-              verification_status,
+              { status: verification_status, reason: rejection_reason },
             ]),
           ),
         );
@@ -113,8 +113,12 @@ export default function CreatorProfileReview({
     }
   }
 
-  async function saveReview(objectId: string, status: string) {
+  async function saveReview(objectId: string, status: string, reason: string) {
     if (!ready || busy) return;
+    if (status === "rejected" && !reason) {
+      setMessage("Hãy nhập lý do để Creator biết cần bổ sung gì.");
+      return;
+    }
 
     setBusy(true);
     setMessage("");
@@ -125,11 +129,12 @@ export default function CreatorProfileReview({
           application_id: applicationId,
           object_id: objectId,
           verification_status: status,
+          rejection_reason: status === "rejected" ? reason : "",
         },
         { onConflict: "application_id,object_id" },
       );
       if (error) throw error;
-      setReviews((current) => ({ ...current, [objectId]: status }));
+      setReviews((current) => ({ ...current, [objectId]: { status, reason: status === "rejected" ? reason : "" } }));
       setMessage("Đã lưu trạng thái xác minh.");
     } catch {
       setMessage("Chưa lưu được trạng thái xác minh. Hãy thử lại.");
@@ -201,21 +206,29 @@ export default function CreatorProfileReview({
                     </p>
                   )}
 
-                  <label className="mt-2 flex flex-wrap items-center gap-2 text-sm">
+                  <form className="mt-2 grid gap-2 text-sm" key={reviews[objectId]?.status} onSubmit={(event) => {
+                    event.preventDefault();
+                    const fields = new FormData(event.currentTarget);
+                    void saveReview(objectId, String(fields.get("status")), String(fields.get("reason") ?? "").trim());
+                  }}>
+                  <label className="flex flex-wrap items-center gap-2">
                     Trạng thái xác minh
                     <select
                       className="rounded-md border border-green-200 bg-white p-1"
-                      value={reviews[objectId] ?? "pending"}
+                      name="status"
+                      defaultValue={reviews[objectId]?.status ?? "pending"}
                       disabled={!ready || busy}
-                      onChange={(event) =>
-                        void saveReview(objectId, event.target.value)
-                      }
                     >
                       <option value="pending">Chưa xác minh</option>
                       <option value="verified">Đã xác minh</option>
                       <option value="rejected">Không đạt</option>
                     </select>
                   </label>
+                  <label className="grid gap-1">Lý do nếu minh chứng không hợp lệ
+                    <input name="reason" maxLength={1000} className="rounded-md border border-green-200 p-2" defaultValue={reviews[objectId]?.reason ?? ""} disabled={!ready || busy} />
+                  </label>
+                  <button className="w-fit rounded-lg bg-[#286347] px-3 py-2 text-white disabled:opacity-50" type="submit" disabled={!ready || busy}>Lưu xác minh</button>
+                  </form>
                 </>
               );
             }}
