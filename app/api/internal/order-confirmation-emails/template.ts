@@ -2,6 +2,7 @@ export type OrderConfirmation = {
   orderId: string;
   event?: "placed" | "completed";
   completedAt?: string | null;
+  learningActivationCode?: string | null;
   email: string;
   attempt: number;
   recipient: string;
@@ -55,6 +56,9 @@ export function orderConfirmation(order: OrderConfirmation, site: URL) {
   const total = formats.currency.format(order.total);
   const payment = paymentInstruction(order.status);
   const completed = order.event === "completed";
+  const learningCode = completed ? null : order.learningActivationCode;
+  const learningUrl = new URL("/hoc-lieu", site).href;
+  const learningInstructions = "Đăng nhập Bloomie, nhập mã ở trang Học liệu rồi chọn Kích hoạt học liệu. Sau đó, bạn có thể xem lại trong Học liệu của tôi.";
   const completedAt = completed && order.completedAt ? formats.date.format(new Date(order.completedAt)) : "";
   const title = completed ? "Đơn hàng của bạn đã hoàn tất" : "Cảm ơn bạn đã đặt hàng tại Bloomie!";
   const badge = completed ? "Đơn hàng đã hoàn tất" : "Đơn hàng đã được ghi nhận";
@@ -75,6 +79,9 @@ export function orderConfirmation(order: OrderConfirmation, site: URL) {
     `Sản phẩm trong đơn\n${lines.join("\n")}`,
     `Tổng đơn hàng: ${total}\n${payment}`,
     `Xem chi tiết đơn hàng: ${orderUrl}`,
+    ...(learningCode ? [
+      `Học liệu Bộ Ốc Vặn Bloomie\nMã kích hoạt: ${learningCode}\n${learningInstructions}\n${learningUrl}`,
+    ] : []),
     "Bloomie",
   ].join("\n\n");
 
@@ -120,6 +127,14 @@ export function orderConfirmation(order: OrderConfirmation, site: URL) {
           </table>
           <p style="margin:12px 0 24px;color:#4a5568;">${payment}</p>
           <a href="${escapeHtml(orderUrl)}" style="display:inline-block;padding:12px 24px;background:#245c45;border-radius:999px;color:#fff;font-weight:bold;text-decoration:none;">Xem chi tiết đơn hàng →</a>
+          ${learningCode ? `
+          <div style="margin:24px 0 0;padding:16px;background:#e8f1dd;border-radius:12px;">
+            <h2 style="margin:0 0 8px;font-size:18px;">Học liệu Bộ Ốc Vặn Bloomie</h2>
+            <p style="margin:0 0 4px;">Mã kích hoạt</p>
+            <p style="margin:0 0 12px;font-weight:bold;overflow-wrap:anywhere;word-break:break-all;">${escapeHtml(learningCode)}</p>
+            <p style="margin:0 0 8px;">${learningInstructions}</p>
+            <a href="${escapeHtml(learningUrl)}" style="color:#245c45;font-weight:bold;">Mở trang Học liệu</a>
+          </div>` : ""}
         </td></tr>
         <tr><td style="padding:16px 24px;border-top:1px solid #d8e5d0;color:#4a5568;font-size:14px;">${footer}</td></tr>
       </table>

@@ -8,6 +8,7 @@ type LearningVideo = {
   id: string;
   title: string;
   storage_path: string | null;
+  public_watch_path?: string | null;
 };
 
 type LearningPack = {
@@ -119,6 +120,10 @@ export default function LearningLibrary() {
                   >
                     {openingVideo === video.id ? "Đang mở…" : "Xem video"}
                   </button>
+                ) : video.public_watch_path === "/hoc-lieu/oc-van" ? (
+                  <Link className="bloomie-button" href={video.public_watch_path}>
+                    Xem video
+                  </Link>
                 ) : (
                   <p className="text-sm">Video chưa được tải lên.</p>
                 )}
