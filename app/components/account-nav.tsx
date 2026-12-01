@@ -111,13 +111,7 @@ function ConnectedAccountNav() {
                 href="/admin/creator"
                 className="block rounded-xl px-3 py-3 text-inherit hover:bg-green-50"
               >
-                Duyệt hồ sơ Creator
-              </Link>
-              <Link
-                href="/admin/creator/don-hang"
-                className="block rounded-xl px-3 py-3 text-inherit hover:bg-green-50"
-              >
-                Quản lý đơn Creator
+                Quản lí hồ sơ Creator
               </Link>
               <Link
                 href="/admin/vi"
