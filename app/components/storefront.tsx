@@ -158,7 +158,8 @@ export default function Storefront({
                 {[
                   {
                     label: "Facebook",
-                    href: "https://www.facebook.com/",
+                    href: "https://www.facebook.com/profile.php?id=61596397149518",
+                    openInNewTab: true,
                     path: "M14 21v-8h3l.5-3H14V8c0-.9.3-1.5 1.6-1.5H18V3.8a17 17 0 0 0-2.4-.2C13 3.6 11 5.2 11 8v2H8v3h3v8h3Z",
                   },
                   {
@@ -171,10 +172,12 @@ export default function Storefront({
                     href: "https://www.youtube.com/",
                     path: "M21.6 7.2a2.5 2.5 0 0 0-1.8-1.8C18.2 5 12 5 12 5s-6.2 0-7.8.4a2.5 2.5 0 0 0-1.8 1.8C2 8.8 2 12 2 12s0 3.2.4 4.8a2.5 2.5 0 0 0 1.8 1.8c1.6.4 7.8.4 7.8.4s6.2 0 7.8-.4a2.5 2.5 0 0 0 1.8-1.8c.4-1.6.4-4.8.4-4.8s0-3.2-.4-4.8ZM10 15v-6l5.2 3-5.2 3Z",
                   },
-                ].map(({ label, href, path }) => (
+                ].map(({ label, href, path, openInNewTab }) => (
                   <a
                     key={label}
                     href={href}
+                    target={openInNewTab ? "_blank" : undefined}
+                    rel={openInNewTab ? "noopener noreferrer" : undefined}
                     aria-label={label}
                     className="grid size-11 place-items-center rounded-full bg-white text-[#245c45] transition-colors hover:bg-[#f4f8ed]"
                   >
