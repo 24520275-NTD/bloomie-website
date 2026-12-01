@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { orderPageClass } from "../components/order-layout";
 import Storefront from "../components/storefront";
-import { getProducts } from "../lib/products";
+import { getProducts } from "../lib/product-catalog";
 import CheckoutForm from "./checkout-form";
 import { CheckoutHeading } from "./checkout-presentation";
 

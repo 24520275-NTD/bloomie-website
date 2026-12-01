@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Shop from "../components/shop";
-import { getProducts } from "../lib/products";
+import { getProducts } from "../lib/product-catalog";
 
 export const metadata: Metadata = { title: "Giỏ hàng | Bloomie" };
 

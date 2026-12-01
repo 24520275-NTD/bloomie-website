@@ -2,11 +2,16 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useState, type ReactNode } from "react";
+import { Suspense, use, useState, type ReactNode } from "react";
 import AccountNav from "./account-nav";
 import SiteSearch from "./site-search";
 import { Icon } from "./bloomie-icon";
 import { useCart } from "../lib/cart";
+import "@fontsource-variable/bricolage-grotesque";
+import "@fontsource/be-vietnam-pro/400.css";
+import "@fontsource/be-vietnam-pro/500.css";
+import "@fontsource/be-vietnam-pro/600.css";
+import "@fontsource/be-vietnam-pro/700.css";
 import "../home.css";
 
 const navigation = [
@@ -17,6 +22,39 @@ const navigation = [
   ["Creator", "#creator"],
 ] as const;
 
+function StorefrontCartLink({
+  active,
+  productIds,
+}: {
+  active: boolean;
+  productIds?: string[] | Promise<string[] | undefined>;
+}) {
+  const ids = productIds && !Array.isArray(productIds) ? use(productIds) : productIds;
+  const { cart } = useCart();
+  const count = (ids ?? Object.keys(cart)).reduce(
+    (total, id) => total + (cart[id] ?? 0),
+    0,
+  );
+  return (
+    <Link
+      href="/gio-hang"
+      aria-current={active ? "page" : undefined}
+      aria-label={count ? `Giỏ hàng, ${count} sản phẩm` : "Giỏ hàng"}
+      className="relative grid size-11 place-items-center rounded-full text-[#245c45] transition-colors hover:bg-[#e8f1dd] focus-visible:ring-3 focus-visible:ring-[#f58220]/50"
+    >
+      <Icon name="bag" className="size-7" />
+      {count > 0 && (
+        <span
+          aria-hidden="true"
+          className="absolute top-0 right-0 grid h-5 min-w-5 place-items-center rounded-full bg-[#f58220] px-1 text-xs font-bold text-white ring-2 ring-[#fffdf8]"
+        >
+          {count > 99 ? "99+" : count}
+        </span>
+      )}
+    </Link>
+  );
+}
+
 export default function Storefront({
   children,
   home = false,
@@ -24,16 +62,11 @@ export default function Storefront({
 }: {
   children: ReactNode;
   home?: boolean;
-  productIds?: string[];
+  productIds?: string[] | Promise<string[] | undefined>;
 }) {
   const [menuOpen, setMenuOpen] = useState(false);
   const pathname = usePathname();
   const showHeader = pathname !== "/dang-nhap" && pathname !== "/dang-ky";
-  const { cart } = useCart();
-  const count = (productIds ?? Object.keys(cart)).reduce(
-    (total, id) => total + (cart[id] ?? 0),
-    0,
-  );
   function homeLink(href: string) {
     if (home || !href.startsWith("#")) return href;
     return "/" + href;
@@ -44,7 +77,7 @@ export default function Storefront({
       {showHeader && (
         <header className="border-b border-[#1f3d33]/8 bg-[#fffdf8]/95">
           <div className="flex min-h-16 w-full flex-wrap items-center justify-between gap-x-2 gap-y-2 px-3 py-2 sm:px-5 lg:grid lg:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)]">
-            <a
+            <Link
               href={home ? "#top" : "/"}
               className="group rounded-md text-[25px] font-extrabold tracking-[-.04em] outline-none focus-visible:ring-3 focus-visible:ring-[#f58220]/50 lg:justify-self-center"
               aria-label="Bloomie - Trang chủ"
@@ -53,7 +86,7 @@ export default function Storefront({
               <span className="text-[#f58220] transition-colors group-hover:text-[#d96d12]">
                 .
               </span>
-            </a>
+            </Link>
             <nav
               className="hidden items-center gap-4 lg:flex xl:gap-6"
               aria-label="Điều hướng chính"
@@ -73,22 +106,9 @@ export default function Storefront({
             </nav>
             <div className="flex items-center gap-1 sm:gap-2 lg:justify-self-center xl:gap-4">
               <SiteSearch sections={navigation} />
-              <Link
-                href="/gio-hang"
-                aria-current={pathname === "/gio-hang" ? "page" : undefined}
-                aria-label={count ? `Giỏ hàng, ${count} sản phẩm` : "Giỏ hàng"}
-                className="relative grid size-11 place-items-center rounded-full text-[#245c45] transition-colors hover:bg-[#e8f1dd] focus-visible:ring-3 focus-visible:ring-[#f58220]/50"
-              >
-                <Icon name="bag" className="size-7" />
-                {count > 0 && (
-                  <span
-                    aria-hidden="true"
-                    className="absolute top-0 right-0 grid h-5 min-w-5 place-items-center rounded-full bg-[#f58220] px-1 text-xs font-bold text-white ring-2 ring-[#fffdf8]"
-                  >
-                    {count > 99 ? "99+" : count}
-                  </span>
-                )}
-              </Link>
+              <Suspense fallback={<StorefrontCartLink active={pathname === "/gio-hang"} />}>
+                <StorefrontCartLink active={pathname === "/gio-hang"} productIds={productIds} />
+              </Suspense>
               <AccountNav />
               <button
                 onClick={() => setMenuOpen(!menuOpen)}
@@ -124,12 +144,12 @@ export default function Storefront({
         <div className="mx-auto w-full max-w-[1200px] px-5 md:px-8">
           <div className="grid items-start gap-8 sm:grid-cols-3 lg:grid-cols-12 lg:gap-x-12">
             <div className="sm:col-span-3 lg:col-span-5">
-              <a
+              <Link
                 href={home ? "#top" : "/"}
                 className="rounded-md font-display text-2xl font-extrabold tracking-[-.04em] outline-none focus-visible:ring-3 focus-visible:ring-[#f58220]/50"
               >
                 bloomie<span className="text-[#f58220]">.</span>
-              </a>
+              </Link>
               <p className="mt-4 max-w-[360px] text-base leading-[1.6] text-[#4a5568]">
                 Học liệu cho trẻ gặp khó khăn trong phát triển trí tuệ, để ba mẹ
                 cùng con luyện từng kỹ năng theo nhịp của mình.

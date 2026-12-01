@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { getProducts } from "../lib/products";
+import { getProducts } from "../lib/product-catalog";
 import AccountDashboard from "./account-dashboard";
 
 export const metadata: Metadata = { title: "Tài khoản | Bloomie" };
@@ -11,7 +11,7 @@ export default async function AccountPage({
 }) {
   const [{ confirmation }, { products }] = await Promise.all([
     searchParams,
-    getProducts(),
+    getProducts("browse"),
   ]);
 
   const productImages = Object.fromEntries(

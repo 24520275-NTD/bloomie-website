@@ -1,6 +1,7 @@
 import { ArrowRight, BookOpen, ChevronDown, Keyboard, MessageCircleQuestion, QrCode, Smile, Sprout, Sun } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
+import { Suspense } from "react";
 import learningPhoto from "../../public/assets/bo-dung-cu-hoc-tap.png";
 import { getShortProductName, type Product } from "../lib/products";
 import AddToCart from "./add-to-cart";
@@ -8,6 +9,7 @@ import { Icon } from "./bloomie-icon";
 import HomeHandbook from "./home-handbook";
 import ProductPrice from "./product-price";
 import Storefront from "./storefront";
+import { StorefrontSkeleton } from "./storefront-loading";
 
 const heroThemes = [
   { label: "Học liệu", icon: "book" },
@@ -33,9 +35,41 @@ const button = "inline-flex min-h-12 items-center justify-center rounded-full px
 const primaryButton = `${button} bg-[#245c45] text-white hover:bg-[#1c4b38]`;
 const secondaryButton = `${button} border border-[#245c45]/40 text-[#245c45] hover:bg-[#e8f1dd]`;
 
-export default function BloomieHome({ products, productError }: { products: Product[]; productError: string | null }) {
+type Catalog = Promise<{ products: Product[]; error: string | null }>;
+
+async function HomeProductCards({ catalog }: { catalog: Catalog }) {
+  const { products, error: productError } = await catalog;
+  return productError ? (
+    <p role="alert" className="rounded-2xl bg-white p-4">{productError}</p>
+  ) : products.length ? (
+    <div className="grid gap-5 md:grid-cols-3">
+      {products.slice(0, 3).map((product) => (
+        <article key={product.id} className="flex min-w-0 flex-col rounded-[32px] border border-[#DCEBD3] bg-white p-3 shadow-sm">
+          <Link href={`/san-pham/${encodeURIComponent(product.id)}`} className="group block rounded-[22px] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#245c45]">
+            {product.image?.startsWith("/") && !product.image.startsWith("//") && (
+              <Image src={product.image} alt="" width={640} height={640} sizes="(max-width: 767px) 90vw, (min-width: 1200px) 355px, 33vw" className="block h-auto w-full rounded-[22px]" />
+            )}
+            <h3 className="px-4 pt-3 font-display text-xl font-bold group-hover:underline">{getShortProductName(product.name)}</h3>
+          </Link>
+          <div className="flex flex-1 flex-col px-4 pt-1 pb-3">
+            <ProductPrice product={product} />
+            {productSkills.has(product.id) && <p className="mt-1 leading-6 text-[#4A5568]">{productSkills.get(product.id)}</p>}
+            <div className="mt-auto"><AddToCart productId={product.id} compact /></div>
+          </div>
+        </article>
+      ))}
+    </div>
+  ) : (
+    <p>Danh mục đang được cập nhật.</p>
+  );
+}
+
+export default function BloomieHome({ catalog }: { catalog: Catalog }) {
+  const productIds = catalog.then(({ products, error }) =>
+    error ? undefined : products.map(({ id }) => id),
+  );
   return (
-    <Storefront home productIds={productError ? undefined : products.map(({ id }) => id)}>
+    <Storefront home productIds={productIds}>
       <main id="top" className="bloomie-home">
         <div className="bloomie-home-sections">
           <section className="mx-auto grid w-full max-w-[1200px] items-center gap-8 px-6 py-8 md:px-8 md:py-12 lg:grid-cols-[minmax(0,11fr)_minmax(0,9fr)] lg:gap-12">
@@ -111,29 +145,9 @@ export default function BloomieHome({ products, productError }: { products: Prod
                 </div>
                 <Link href="/san-pham" className="font-semibold text-[#245c45] underline underline-offset-4">Xem tất cả sản phẩm</Link>
               </div>
-              {productError ? (
-                <p role="alert" className="rounded-2xl bg-white p-4">{productError}</p>
-              ) : products.length ? (
-                <div className="grid gap-5 md:grid-cols-3">
-                  {products.slice(0, 3).map((product) => (
-                    <article key={product.id} className="flex min-w-0 flex-col rounded-[32px] border border-[#DCEBD3] bg-white p-3 shadow-sm">
-                      <Link href={`/san-pham/${encodeURIComponent(product.id)}`} className="group block rounded-[22px] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#245c45]">
-                        {product.image?.startsWith("/") && !product.image.startsWith("//") && (
-                          <Image src={product.image} alt="" width={640} height={640} sizes="(max-width: 767px) 90vw, (min-width: 1200px) 355px, 33vw" className="block h-auto w-full rounded-[22px]" />
-                        )}
-                        <h3 className="px-4 pt-3 font-display text-xl font-bold group-hover:underline">{getShortProductName(product.name)}</h3>
-                      </Link>
-                      <div className="flex flex-1 flex-col px-4 pt-1 pb-3">
-                        <ProductPrice product={product} />
-                        {productSkills.has(product.id) && <p className="mt-1 leading-6 text-[#4A5568]">{productSkills.get(product.id)}</p>}
-                        <div className="mt-auto"><AddToCart productId={product.id} compact /></div>
-                      </div>
-                    </article>
-                  ))}
-                </div>
-              ) : (
-                <p>Danh mục đang được cập nhật.</p>
-              )}
+              <Suspense fallback={<StorefrontSkeleton variant="catalog" />}>
+                <HomeProductCards catalog={catalog} />
+              </Suspense>
             </div>
           </section>
 

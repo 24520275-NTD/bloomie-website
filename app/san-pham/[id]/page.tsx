@@ -6,7 +6,8 @@ import ProductGallery from "../../components/product-gallery";
 import ProductPrice from "../../components/product-price";
 import Storefront from "../../components/storefront";
 import ReviewSection from "../../components/reviews/review-section";
-import { getProductGalleryImages, getProducts } from "../../lib/products";
+import { getProducts } from "../../lib/product-catalog";
+import { getProductGalleryImages } from "../../lib/products";
 
 const productDetails: Record<string, {
   summary: string;
@@ -80,7 +81,7 @@ export default async function ProductDetailPage({
   params: Promise<{ id: string }>;
 }) {
   const { id } = await params;
-  const { products, error } = await getProducts();
+  const { products, error } = await getProducts("browse");
 
   if (error) {
     return (
