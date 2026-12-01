@@ -12,10 +12,9 @@ export type MenuItemData = {
   badge?: string;
 };
 
-function MenuItem({ item, pending, onNotice, mobile = false }: {
+function MenuItem({ item, pending, mobile = false }: {
   item: MenuItemData;
   pending: number | null;
-  onNotice: (title: string) => void;
   mobile?: boolean;
 }) {
   const Icon = item.icon;
@@ -30,7 +29,7 @@ function MenuItem({ item, pending, onNotice, mobile = false }: {
       <Icon size={17} aria-hidden="true" className={item.id === "creator" ? "shrink-0 text-[#A33F05]" : "shrink-0"} />
       <span className="flex-1">{item.label}</span>
       {!mobile && badge && (
-        <span className={item.label === "Thông báo" ? "acct-tag bg-[#F58220] text-[#20190F]" : "acct-tag bg-[#FFF0DA] text-[#874215]"}>
+        <span className="acct-tag bg-[#FFF0DA] text-[#874215]">
           {badge}
         </span>
       )}
@@ -45,15 +44,14 @@ function MenuItem({ item, pending, onNotice, mobile = false }: {
   ) : item.id ? (
     <a href={`#${item.id}`} aria-current={selected ? "location" : undefined} className={className}>{content}</a>
   ) : (
-    <button type="button" aria-haspopup="dialog" onClick={item.onClick ?? (() => onNotice(item.label))} className={className}>{content}</button>
+    <button type="button" aria-haspopup="dialog" onClick={item.onClick} className={className}>{content}</button>
   );
 }
 
-export function AccountSidebar({ profile, menu, pending, onNotice, onEdit, onSignOut, signingOut }: {
+export function AccountSidebar({ profile, menu, pending, onEdit, onSignOut, signingOut }: {
   profile: { initial: string; name: string; email?: string };
   menu: { label: string; items: MenuItemData[] }[];
   pending: number | null;
-  onNotice: (title: string) => void;
   onEdit: () => void;
   onSignOut: () => void;
   signingOut: boolean;
@@ -76,7 +74,7 @@ export function AccountSidebar({ profile, menu, pending, onNotice, onEdit, onSig
       <nav aria-label="Menu tài khoản" className="acct-card bg-white p-4 sm:p-5">
         <div className="flex gap-2 overflow-x-auto p-1 lg:hidden">
           {menu.flatMap((group) => group.items.map((item) => (
-            <MenuItem key={item.label} item={item} pending={pending} onNotice={onNotice} mobile />
+            <MenuItem key={item.label} item={item} pending={pending} mobile />
           )))}
         </div>
         <div className="hidden divide-y divide-[#E7EDE2] lg:block">
@@ -85,7 +83,7 @@ export function AccountSidebar({ profile, menu, pending, onNotice, onEdit, onSig
               <h3 className="mb-2 px-3 text-[11px] font-bold tracking-wide text-[#4A5568]">{group.label}</h3>
               <ul className="space-y-1">
                 {group.items.map((item) => (
-                  <li key={item.label}><MenuItem item={item} pending={pending} onNotice={onNotice} /></li>
+                  <li key={item.label}><MenuItem item={item} pending={pending} /></li>
                 ))}
               </ul>
             </section>

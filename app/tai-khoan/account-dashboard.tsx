@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useRef, useState, type FormEvent } from "react";
-import { Bell, ChevronDown, Heart, MapPin, Package, Settings, ShoppingBag, Sparkles, Star, UserRound, X } from "lucide-react";
+import { ChevronDown, Heart, MapPin, Package, Settings, ShoppingBag, Sparkles, UserRound, X } from "lucide-react";
 import type { User } from "@supabase/supabase-js";
 import AccountForm from "../components/account-form";
 import Storefront from "../components/storefront";
@@ -210,7 +210,6 @@ export default function AccountDashboard({
   const stats = [
     { label: "ĐANG XỬ LÝ", value: pending, description: pending === null ? "Đơn hàng đang xử lý" : `${pending} đơn đang xử lý`, icon: Package },
     { label: "YÊU THÍCH", value: favoriteCount, description: "Sản phẩm đã lưu", icon: Heart },
-    { label: "ĐIỂM BLOOMIE", value: null, description: "Chưa có dữ liệu", icon: Star },
   ];
   const menu: { label: string; items: MenuItemData[] }[] = [
     { label: "MUA SẮM", items: [
@@ -229,7 +228,6 @@ export default function AccountDashboard({
           setDialog({ title: "Địa chỉ giao mặc định", edit: "address", userId: activeUserId });
         },
       },
-      { label: "Thông báo", icon: Bell },
       {
         label: "Cài đặt & Bảo mật",
         icon: Settings,
@@ -241,10 +239,6 @@ export default function AccountDashboard({
     ] },
   ];
   const activeUserId = user.id;
-
-  function openNotice(title: string) {
-    setDialog({ title, description: "Tính năng này chưa được hỗ trợ trên Bloomie.", userId: activeUserId });
-  }
 
   async function copyOrder(id: string) {
     try {
@@ -343,7 +337,6 @@ export default function AccountDashboard({
             profile={{ initial: displayName.charAt(0).toLocaleUpperCase("vi"), name: displayName, email: user.email }}
             menu={menu}
             pending={pending}
-            onNotice={openNotice}
             onEdit={() => {
               setProfileError("");
               setDialog({ title: "Chỉnh sửa hồ sơ", edit: "name", userId: activeUserId });
@@ -353,7 +346,7 @@ export default function AccountDashboard({
           />
 
           <div className="grid min-w-0 gap-8">
-            <section aria-label="Thống kê tài khoản" className="grid gap-4 sm:grid-cols-3">
+            <section aria-label="Thống kê tài khoản" className="grid gap-4 sm:grid-cols-2">
               {stats.map((stat) => <StatCard key={stat.label} stat={stat} />)}
             </section>
 

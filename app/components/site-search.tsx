@@ -31,6 +31,23 @@ const extraResults = [
   })),
 ];
 
+let productRequest: Promise<typeof extraResults> | undefined;
+let productRequestTime = 0;
+
+function loadProductResults() {
+  if (!productRequest || Date.now() - productRequestTime >= 60_000) {
+    productRequestTime = Date.now();
+    productRequest = fetch("/api/product-search").then(async (response) => {
+      if (!response.ok) throw new Error("Product search unavailable");
+      return await response.json() as typeof extraResults;
+    }).catch((error) => {
+      productRequest = undefined;
+      throw error;
+    });
+  }
+  return productRequest;
+}
+
 export default function SiteSearch({
   sections,
 }: {
@@ -41,16 +58,19 @@ export default function SiteSearch({
   const input = useRef<HTMLInputElement>(null);
   const dialogId = useId();
   const [query, setQuery] = useState("");
+  const [productResults, setProductResults] = useState<typeof extraResults>([]);
+  const [catalogStatus, setCatalogStatus] = useState<"loading" | "ready" | "error">("loading");
   const term = searchText(query.trim()).replace(/\s+/g, " ");
   const sectionResults = sections.map(([title, hash]) => ({
     title,
     href: `/${hash}`,
     keywords: sectionKeywords[hash] ?? "",
   }));
+  const words = term.split(" ");
   const results = term
-    ? [...sectionResults, ...extraResults].filter(({ title, keywords }) => {
+    ? [...productResults, ...sectionResults, ...extraResults].filter(({ title, keywords }) => {
         const text = searchText(`${title} ${keywords}`);
-        return term.split(" ").every((word) => text.includes(word));
+        return words.every((word) => text.includes(word));
       })
     : [...sectionResults, catalogResult];
 
@@ -64,6 +84,11 @@ export default function SiteSearch({
         onClick={() => {
           dialog.current?.showModal();
           input.current?.focus();
+          setCatalogStatus("loading");
+          void loadProductResults().then((products) => {
+            setProductResults(products);
+            setCatalogStatus("ready");
+          }).catch(() => setCatalogStatus("error"));
         }}
         className="grid size-11 place-items-center rounded-full text-[#245c45] transition-colors hover:bg-[#e8f1dd] active:bg-[#dce8d8] focus-visible:ring-3 focus-visible:ring-[#f58220]/50"
       >
@@ -102,12 +127,20 @@ export default function SiteSearch({
             type="search"
             value={query}
             onChange={(event) => setQuery(event.target.value)}
-            placeholder="Ví dụ: cẩm nang, học liệu, creator"
+            placeholder="Ví dụ: bộ ốc vặn, cẩm nang, creator"
             className="bloomie-field w-full"
           />
         </form>
         <p aria-live="polite" className="mt-4 text-sm text-[#4A5568]">
-          {term ? (results.length ? `${results.length} kết quả` : "Không tìm thấy kết quả. Hãy thử từ khóa khác.") : "Gợi ý tìm kiếm"}
+          {term
+            ? results.length
+              ? `${results.length} kết quả`
+              : catalogStatus === "loading"
+                ? "Đang tải danh mục sản phẩm…"
+                : catalogStatus === "error"
+                  ? "Chưa tải được danh mục sản phẩm."
+                  : "Không tìm thấy kết quả. Hãy thử từ khóa khác."
+            : "Gợi ý tìm kiếm"}
         </p>
         {results.length > 0 && (
           <ul className="mt-2 grid gap-1">

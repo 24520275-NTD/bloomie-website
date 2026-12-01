@@ -188,6 +188,11 @@ export default function AccountForm({ signup = false, confirmationFailed = false
                       </button>
                     </div>
                   </div>
+                  {!signup && (
+                    <Link href="/quen-mat-khau" className="justify-self-end text-sm font-semibold text-[#245c45] underline underline-offset-4">
+                      Quên mật khẩu?
+                    </Link>
+                  )}
                   {signup && (
                     <div>
                       <label htmlFor="confirm-password" className="mb-2 block text-sm font-semibold">Nhập lại mật khẩu</label>

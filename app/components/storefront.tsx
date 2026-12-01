@@ -66,7 +66,7 @@ export default function Storefront({
 }) {
   const [menuOpen, setMenuOpen] = useState(false);
   const pathname = usePathname();
-  const showHeader = pathname !== "/dang-nhap" && pathname !== "/dang-ky";
+  const showHeader = !["/dang-nhap", "/dang-ky", "/quen-mat-khau", "/dat-lai-mat-khau"].includes(pathname);
   function homeLink(href: string) {
     if (home || !href.startsWith("#")) return href;
     return "/" + href;
