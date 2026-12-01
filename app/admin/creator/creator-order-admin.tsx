@@ -14,14 +14,8 @@ import {
   type LedgerRow,
   type Settlement,
 } from "./order-ledger-data";
-import "./order-ledger.css";
-
-const nav = [
-  { path: "/admin/creator", label: "Hồ sơ Creator" },
-  { path: "/admin/creator/don-hang", label: "Đơn hàng", mode: "orders" },
-  { path: "/admin/creator/doi-soat", label: "Đối soát", mode: "settlement" },
-  { path: "/admin/creator/cau-hinh", label: "Cấu hình", mode: "settings" },
-] as const;
+import AdminLayout from "./admin-layout";
+import { AdminPageHeader, AdminSelect } from "./admin-ui";
 
 type Mode = "orders" | "settlement" | "settings";
 type Ledger = { rows: LedgerRow[]; return_days: number };
@@ -193,7 +187,13 @@ export default function CreatorOrderAdmin({ mode }: { mode: Mode }) {
   ) {
     return mutate(
       "admin_update_creator_order",
-      { p_order: id, p_action: action, p_note: note, p_rate_bps: rate, p_at: at },
+      {
+        p_order: id,
+        p_action: action,
+        p_note: note,
+        p_rate_bps: rate,
+        p_at: at,
+      },
       "Đã cập nhật đơn.",
     );
   }
@@ -214,8 +214,8 @@ export default function CreatorOrderAdmin({ mode }: { mode: Mode }) {
   const loaded = mode === "settlement" ? currentSettlement : currentLedger;
   if (access !== "allowed")
     return (
-      <main className="min-h-screen bg-[#f4f1e8] p-6 text-[#18352c]">
-        <div className="mx-auto max-w-2xl rounded-xl bg-white p-6">
+      <main className="cl-access">
+        <div className="cl-box mx-auto max-w-2xl">
           <h1 className="text-xl font-bold">Quản trị đơn Creator</h1>
           <p className="mt-2" role="status">
             {access === "checking"
@@ -234,53 +234,34 @@ export default function CreatorOrderAdmin({ mode }: { mode: Mode }) {
     );
 
   return (
-    <div className="creator-ledger">
-      <aside className="cl-nav">
-        <Link className="cl-brand" href="/admin/creator">
-          <strong>Bloomie</strong>
-          <small>Quản trị Creator</small>
-        </Link>
-        <nav aria-label="Quản trị Creator">
-          {nav.map((item) => (
-            <Link
-              key={item.path}
-              href={item.path}
-              aria-current={
-                "mode" in item && item.mode === mode ? "page" : undefined
-              }
-            >
-              {item.label}
-            </Link>
-          ))}
-        </nav>
-      </aside>
-      <main className="cl-body">
-        <header className="cl-between cl-header">
-          <div>
-            <h1>
-              {mode === "orders"
-                ? "Sổ ghi nhận đơn từ Creator"
-                : mode === "settlement"
-                  ? "Đối soát tháng " + monthLabel(month)
-                  : "Cấu hình đơn Creator"}
-            </h1>
-            <p>
-              {mode === "orders"
-                ? "Đơn đặt qua mã hoặc link Creator được ghi nhận tự động."
-                : mode === "settlement"
-                  ? "Tổng hợp hoa hồng theo Creator. Chốt kỳ để khóa số liệu."
-                  : "Thiết lập số ngày đổi trả dùng khi duyệt hoa hồng."}
-              {mode === "orders" && currentLedger && (
-                <> Cập nhật lúc {date(currentLedger.at)}.</>
-              )}
-            </p>
-          </div>
-          {mode !== "settings" && (
+    <AdminLayout>
+      <AdminPageHeader
+        title={
+          mode === "orders"
+            ? "Sổ ghi nhận đơn từ Creator"
+            : mode === "settlement"
+              ? "Đối soát tháng " + monthLabel(month)
+              : "Cấu hình đơn Creator"
+        }
+        description={
+          <>
+            {mode === "orders"
+              ? "Đơn đặt qua mã hoặc link Creator được ghi nhận tự động."
+              : mode === "settlement"
+                ? "Tổng hợp hoa hồng theo Creator. Chốt kỳ để khóa số liệu."
+                : "Thiết lập số ngày đổi trả dùng khi duyệt hoa hồng."}
+            {mode === "orders" && currentLedger && (
+              <> Cập nhật lúc {date(currentLedger.at)}.</>
+            )}
+          </>
+        }
+        actions={
+          mode !== "settings" && (
             <div className="cl-toolbar">
               {mode === "orders" && (
                 <label className="cl-field">
                   Thời gian
-                  <select
+                  <AdminSelect
                     value={range}
                     disabled={busy}
                     onChange={(event) => {
@@ -290,7 +271,7 @@ export default function CreatorOrderAdmin({ mode }: { mode: Mode }) {
                   >
                     <option value="recent">30 ngày gần nhất</option>
                     <option value="month">Theo tháng</option>
-                  </select>
+                  </AdminSelect>
                 </label>
               )}
               {(mode === "settlement" || range === "month") && (
@@ -312,129 +293,128 @@ export default function CreatorOrderAdmin({ mode }: { mode: Mode }) {
                 </label>
               )}
             </div>
-          )}
-        </header>
-        {message && (
-          <div className="cl-strip" role="status">
-            {message}
-          </div>
-        )}
-        {error ? (
-          <div className="cl-strip cl-between" data-tone="error" role="alert">
-            {error}
-            <button
-              type="button"
-              className="cl-button"
-              onClick={() => {
-                setError("");
-                setRefresh((value) => value + 1);
-              }}
-            >
-              Tải lại
-            </button>
-          </div>
-        ) : (
-          !loaded && <p role="status">Đang tải dữ liệu…</p>
-        )}
-        {mode === "orders" && currentLedger && (
-          <CreatorOrders
-            rows={currentLedger.data.rows}
-            now={Date.parse(currentLedger.at)}
-            selected={selected}
-            detail={detail?.row.id === selected ? detail : null}
-            detailLoading={Boolean(
-              selected && detail?.row.id !== selected && !detailError,
-            )}
-            detailError={detailError}
-            busy={busy}
-            onSelect={(id) => {
-              setSelected(id);
-              setDetailError("");
+          )
+        }
+      />
+      {message && (
+        <div className="cl-strip" role="status">
+          {message}
+        </div>
+      )}
+      {error ? (
+        <div className="cl-strip cl-between" data-tone="error" role="alert">
+          {error}
+          <button
+            type="button"
+            className="cl-button"
+            onClick={() => {
+              setError("");
+              setRefresh((value) => value + 1);
             }}
-            onSave={saveOrder}
-          />
-        )}
-        {mode === "settlement" && currentSettlement && (
-          <CreatorSettlement
-            key={month}
-            data={currentSettlement.data}
-            month={month}
-            busy={busy}
-            canClose={month < monthNow()}
-            onClose={() =>
-              void mutate(
-                "admin_close_creator_settlement",
-                { p_month: databaseMonth },
-                "Đã chốt và khóa kỳ.",
-              )
-            }
-            onDefer={() =>
-              void mutate(
-                "admin_defer_creator_orders",
-                { p_month: databaseMonth },
-                "Đã chuyển các đơn chờ duyệt sang kỳ sau.",
-              )
-            }
-            onExclude={(id) => {
-              if (window.confirm("Loại hoa hồng của đơn bị gắn cờ này?"))
-                void saveOrder(
-                  id,
-                  "exclude",
-                  "Loại tại màn hình đối soát.",
-                  null,
-                );
-            }}
-            onPaid={(id) =>
-              void mutate(
-                "admin_mark_creator_paid",
-                { p_month: databaseMonth, p_creator: id },
-                "Đã ghi nhận thanh toán.",
-              )
-            }
-            onImport={(platform, rows) =>
-              mutate(
-                "admin_import_creator_report",
-                { p_month: databaseMonth, p_platform: platform, p_rows: rows },
-                "Đã nhập báo cáo sàn.",
-              )
-            }
-          />
-        )}
-        {mode === "settings" && currentLedger && (
-          <form
-            key={currentLedger.data.return_days}
-            className="cl-box space-y-3 max-w-lg"
-            onSubmit={saveSettings}
           >
-            <h2>Hạn đổi trả</h2>
-            <p>
-              Áp dụng cho đơn Creator mới. Đơn cũ giữ số ngày đã ghi nhận khi
-              đặt.
-            </p>
-            <label className="cl-field">
-              Số ngày sau khi giao hàng
-              <input
-                name="days"
-                type="number"
-                required
-                min={1}
-                max={365}
-                step={1}
-                defaultValue={currentLedger.data.return_days}
-                disabled={busy}
-              />
-            </label>
-            <button
-              type="submit"
-              className="cl-button"
-              data-primary="true"
+            Tải lại
+          </button>
+        </div>
+      ) : (
+        !loaded && <p role="status">Đang tải dữ liệu…</p>
+      )}
+      {mode === "orders" && currentLedger && (
+        <CreatorOrders
+          rows={currentLedger.data.rows}
+          now={Date.parse(currentLedger.at)}
+          selected={selected}
+          detail={detail?.row.id === selected ? detail : null}
+          detailLoading={Boolean(
+            selected && detail?.row.id !== selected && !detailError,
+          )}
+          detailError={detailError}
+          busy={busy}
+          onSelect={(id) => {
+            setSelected(id);
+            setDetailError("");
+          }}
+          onSave={saveOrder}
+        />
+      )}
+      {mode === "settlement" && currentSettlement && (
+        <CreatorSettlement
+          key={month}
+          data={currentSettlement.data}
+          month={month}
+          busy={busy}
+          canClose={month < monthNow()}
+          onClose={() =>
+            void mutate(
+              "admin_close_creator_settlement",
+              { p_month: databaseMonth },
+              "Đã chốt và khóa kỳ.",
+            )
+          }
+          onDefer={() =>
+            void mutate(
+              "admin_defer_creator_orders",
+              { p_month: databaseMonth },
+              "Đã chuyển các đơn chờ duyệt sang kỳ sau.",
+            )
+          }
+          onExclude={(id) => {
+            if (window.confirm("Loại hoa hồng của đơn bị gắn cờ này?"))
+              void saveOrder(
+                id,
+                "exclude",
+                "Loại tại màn hình đối soát.",
+                null,
+              );
+          }}
+          onPaid={(id) =>
+            void mutate(
+              "admin_mark_creator_paid",
+              { p_month: databaseMonth, p_creator: id },
+              "Đã ghi nhận thanh toán.",
+            )
+          }
+          onImport={(platform, rows) =>
+            mutate(
+              "admin_import_creator_report",
+              { p_month: databaseMonth, p_platform: platform, p_rows: rows },
+              "Đã nhập báo cáo sàn.",
+            )
+          }
+        />
+      )}
+      {mode === "settings" && currentLedger && (
+        <form
+          key={currentLedger.data.return_days}
+          className="cl-box space-y-3 max-w-lg"
+          onSubmit={saveSettings}
+        >
+          <h2>Hạn đổi trả</h2>
+          <p>
+            Áp dụng cho đơn Creator mới. Đơn cũ giữ số ngày đã ghi nhận khi đặt.
+          </p>
+          <label className="cl-field">
+            Số ngày sau khi giao hàng
+            <input
+              name="days"
+              type="number"
+              required
+              min={1}
+              max={365}
+              step={1}
+              defaultValue={currentLedger.data.return_days}
               disabled={busy}
-            >
-              Lưu cấu hình
-            </button>
-          </form>
-        )}
-      </main>
-    </div>
+            />
+          </label>
+          <button
+            type="submit"
+            className="cl-button"
+            data-primary="true"
+            disabled={busy}
+          >
+            Lưu cấu hình
+          </button>
+        </form>
+      )}
+    </AdminLayout>
   );
 }

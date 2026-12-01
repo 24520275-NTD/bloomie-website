@@ -1,5 +1,7 @@
 "use client";
 
+import { AdminSelect } from "./admin-ui";
+
 import { useEffect, useState, type FormEvent } from "react";
 import { createClient } from "../../lib/supabase-browser";
 import { creatorRubric } from "./creator-rubric";
@@ -144,9 +146,8 @@ export default function CreatorEvaluation({
                 className="grid min-w-0 gap-2 text-sm font-medium"
               >
                 {id}. {label}
-                <select
+                <AdminSelect
                   value={scores[id] ?? ""}
-                  className="w-full rounded-lg border border-green-200 bg-white px-3 py-2"
                   onChange={({ target }) => {
                     const value = target.value;
                     setMessage("");
@@ -164,14 +165,11 @@ export default function CreatorEvaluation({
                       {score} – {description}
                     </option>
                   ))}
-                </select>
+                </AdminSelect>
               </label>
             ))}
           </fieldset>{" "}
-          <div
-            className="rounded-xl border border-green-200 bg-[#e8f1dd] p-4 text-sm text-[#245c45]"
-            role="status"
-          >
+          <div className="cl-strip" role="status">
             <p className="font-semibold">
               Đã chấm {gradedCount}/{creatorRubric.length} tiêu chí
               {gradedCount > 0 && ` · ${totalScore}/${maxScore} điểm`}
@@ -195,10 +193,7 @@ export default function CreatorEvaluation({
               bảng.
             </p>
           )}
-          <button
-            disabled={busy}
-            className="rounded-lg bg-[#286347] px-4 py-2 text-white disabled:opacity-50"
-          >
+          <button disabled={busy} className="cl-button" data-primary="true">
             {busy ? "Đang lưu…" : "Lưu điểm Creator"}
           </button>
         </>

@@ -1,6 +1,14 @@
 "use client";
 
 import { Clock3 } from "lucide-react";
+import {
+  AdminSelect,
+  DataCard,
+  EmptyState,
+  FilterBar,
+  StatCard,
+  StatusBadge,
+} from "./admin-ui";
 import { useRef, useState, type FormEvent } from "react";
 import {
   actions,
@@ -27,29 +35,20 @@ const commissionTone = {
   approved: "green",
   paid: "purple",
   void: "",
-};
-const paymentTone = { unpaid: "amber", paid: "green", refunded: "", void: "" };
+} as const;
+const paymentTone = {
+  unpaid: "amber",
+  paid: "green",
+  refunded: "",
+  void: "",
+} as const;
 const fulfillmentTone = {
   pending: "amber",
   shipping: "blue",
   delivered: "green",
   returned: "red",
   cancelled: "",
-};
-
-export function Chip({
-  tone,
-  children,
-}: {
-  tone?: string;
-  children: React.ReactNode;
-}) {
-  return (
-    <span className="cl-chip" data-tone={tone}>
-      {children}
-    </span>
-  );
-}
+} as const;
 
 function StatusFilter({
   title,
@@ -65,14 +64,17 @@ function StatusFilter({
   return (
     <label className="cl-field">
       {title}
-      <select value={value} onChange={(event) => onChange(event.target.value)}>
+      <AdminSelect
+        value={value}
+        onChange={(event) => onChange(event.target.value)}
+      >
         <option value="">Tất cả</option>
         {Object.entries(labels).map(([key, label]) => (
           <option key={key} value={key}>
             {label}
           </option>
         ))}
-      </select>
+      </AdminSelect>
     </label>
   );
 }
@@ -160,20 +162,22 @@ export default function CreatorOrders({
             0,
           );
           return (
-            <div className="cl-box" key={status}>
-              <Chip tone={commissionTone[status as keyof typeof commission]}>
-                {label}
-              </Chip>
-              <strong>{money(amount)}</strong>
-              <small>
-                {group.length} đơn
-                {status === "void" ? " · hoa hồng đã loại" : ""}
-              </small>
-            </div>
+            <StatCard
+              key={status}
+              label={label}
+              tone={commissionTone[status as keyof typeof commission]}
+              value={money(amount)}
+              description={
+                <>
+                  {group.length} đơn
+                  {status === "void" ? " · hoa hồng đã loại" : ""}
+                </>
+              }
+            />
           );
         })}
       </section>
-      <section className="cl-filters" aria-label="Bộ lọc đơn Creator">
+      <FilterBar label="Bộ lọc đơn Creator">
         <label className="cl-field">
           Tìm đơn
           <input
@@ -201,8 +205,8 @@ export default function CreatorOrders({
           value={commissionFilter}
           onChange={setCommissionFilter}
         />
-      </section>
-      <section className="cl-box cl-table">
+      </FilterBar>
+      <DataCard className="cl-table">
         <div
           className="cl-scroll"
           role="region"
@@ -247,7 +251,7 @@ export default function CreatorOrders({
                       <strong className="wrap-break-word">
                         {row.creator_code}
                       </strong>{" "}
-                      <Chip
+                      <StatusBadge
                         tone={
                           row.referral_source === "link" ? "purple" : "blue"
                         }
@@ -257,20 +261,20 @@ export default function CreatorOrders({
                           : row.referral_source === "code"
                             ? "Mã"
                             : "Dữ liệu cũ"}
-                      </Chip>
+                      </StatusBadge>
                       <small>{row.channel_name}</small>
                     </td>
                     <td className="cl-num">{money(row.total_vnd)}</td>
                     <td>
-                      <Chip tone={paymentTone[row.payment_state]}>
+                      <StatusBadge tone={paymentTone[row.payment_state]}>
                         {payment[row.payment_state]}
-                      </Chip>
+                      </StatusBadge>
                       <small>{methods[row.payment_method]}</small>
                     </td>
                     <td>
-                      <Chip tone={fulfillmentTone[row.fulfillment]}>
+                      <StatusBadge tone={fulfillmentTone[row.fulfillment]}>
                         {fulfillment[row.fulfillment]}
-                      </Chip>
+                      </StatusBadge>
                       {row.flagged && !row.flag_review && (
                         <small>Cần kiểm tra trùng số điện thoại</small>
                       )}
@@ -293,27 +297,25 @@ export default function CreatorOrders({
                         )}
                       </strong>
                       <div className="mt-1">
-                        <Chip tone={commissionTone[row.commission_state]}>
+                        <StatusBadge
+                          tone={commissionTone[row.commission_state]}
+                        >
                           {commission[row.commission_state]}
-                        </Chip>
+                        </StatusBadge>
                       </div>
                     </td>
                   </tr>
                 );
               })}
             </tbody>
-            {!filtered.length && (
-              <tbody>
-                <tr>
-                  <td colSpan={7}>
-                    Không có đơn trong khoảng thời gian hoặc bộ lọc đã chọn.
-                  </td>
-                </tr>
-              </tbody>
-            )}
           </table>
         </div>
-      </section>
+        {!filtered.length && (
+          <EmptyState>
+            <p>Không có đơn trong khoảng thời gian hoặc bộ lọc đã chọn.</p>
+          </EmptyState>
+        )}
+      </DataCard>
       <section
         ref={detailSection}
         className={selected ? "cl-box cl-detail" : "cl-detail"}
@@ -445,15 +447,15 @@ function OrderDetail({
           </p>
         </div>
         <div className="cl-toolbar">
-          <Chip tone={fulfillmentTone[row.fulfillment]}>
+          <StatusBadge tone={fulfillmentTone[row.fulfillment]}>
             {fulfillment[row.fulfillment]}
-          </Chip>
-          <Chip tone={paymentTone[row.payment_state]}>
+          </StatusBadge>
+          <StatusBadge tone={paymentTone[row.payment_state]}>
             {payment[row.payment_state]}
-          </Chip>
-          <Chip tone={commissionTone[row.commission_state]}>
+          </StatusBadge>
+          <StatusBadge tone={commissionTone[row.commission_state]}>
             Hoa hồng: {commission[row.commission_state]}
-          </Chip>
+          </StatusBadge>
         </div>
       </header>
       <div className="cl-detail-grid">
@@ -533,7 +535,7 @@ function OrderDetail({
           <fieldset className="cl-toolbar mt-2" disabled={busy}>
             <label className="cl-field">
               Thao tác
-              <select
+              <AdminSelect
                 required
                 value={action}
                 onChange={(event) =>
@@ -546,7 +548,7 @@ function OrderDetail({
                     {actions[key]}
                   </option>
                 ))}
-              </select>
+              </AdminSelect>
             </label>
             {(action === "ship" || action === "deliver") && (
               <label className="cl-field">

@@ -3,7 +3,8 @@
 import { Download } from "lucide-react";
 import Link from "next/link";
 import { useState, type ChangeEvent } from "react";
-import { Chip, orderHref } from "./creator-orders";
+import { orderHref } from "./creator-orders";
+import { DataCard, EmptyState, StatusBadge } from "./admin-ui";
 import { downloadCsv, parseMarketCsv } from "./order-ledger-csv";
 import {
   date,
@@ -134,9 +135,9 @@ export default function CreatorSettlement({
   return (
     <>
       <div className="cl-between">
-        <Chip tone={data.closed_at ? "green" : "amber"}>
+        <StatusBadge tone={data.closed_at ? "green" : "amber"}>
           {data.closed_at ? "Đã khóa kỳ" : "Tạm tính"}
-        </Chip>
+        </StatusBadge>
         <div className="cl-toolbar">
           <button
             type="button"
@@ -174,7 +175,7 @@ export default function CreatorSettlement({
             : "Khi chốt kỳ, tổng doanh thu và hoa hồng được khóa."}
       </p>
       {!data.closed_at && work > 0 && (
-        <section className="cl-box space-y-3">
+        <DataCard className="space-y-3">
           <h2>Cần xử lý trước khi chốt kỳ</h2>
           {flagged.map((row) => (
             <div className="cl-strip cl-between" key={row.id} data-tone="error">
@@ -238,9 +239,9 @@ export default function CreatorSettlement({
               </button>
             </div>
           )}
-        </section>
+        </DataCard>
       )}
-      <section className="cl-box">
+      <DataCard>
         <div className="cl-between">
           <h2>Website · hoa hồng Bloomie trả</h2>
           <small>Đơn qua mã hoặc link giới thiệu</small>
@@ -302,23 +303,14 @@ export default function CreatorSettlement({
                         Ghi đã trả
                       </button>
                     ) : (
-                      <Chip tone={line.paid_at ? "green" : ""}>
+                      <StatusBadge tone={line.paid_at ? "green" : ""}>
                         {paymentLabel(line)}
-                      </Chip>
+                      </StatusBadge>
                     )}
                   </td>
                 </tr>
               ))}
             </tbody>
-            {!data.lines.length && (
-              <tbody>
-                <tr>
-                  <td colSpan={columns.length}>
-                    Chưa có dữ liệu đối soát trong tháng.
-                  </td>
-                </tr>
-              </tbody>
-            )}
             {!!data.lines.length && (
               <tfoot>
                 <tr>
@@ -344,12 +336,17 @@ export default function CreatorSettlement({
             )}
           </table>
         </div>
+        {!data.lines.length && (
+          <EmptyState>
+            <p>Chưa có dữ liệu đối soát trong tháng.</p>
+          </EmptyState>
+        )}
         <small className="mt-2">
           Chuyển đổi = đơn đã duyệt / lượt click. Đơn phải đã giao, đã thu tiền,
           hết hạn đổi trả và được xử lý cờ trùng số trước khi tính hoa hồng.
         </small>
-      </section>
-      <section className="cl-box space-y-3">
+      </DataCard>
+      <DataCard className="space-y-3">
         <div className="cl-between">
           <h2>Sàn TMĐT · chỉ để đánh giá Creator</h2>
           <button
@@ -409,7 +406,9 @@ export default function CreatorSettlement({
                               "Doanh thu",
                               "Hoa hồng",
                             ].map((header) => (
-                              <th key={header}>{header}</th>
+                              <th scope="col" key={header}>
+                                {header}
+                              </th>
                             ))}
                           </tr>
                         </thead>
@@ -437,7 +436,7 @@ export default function CreatorSettlement({
             {importError}
           </p>
         )}
-      </section>
+      </DataCard>
     </>
   );
 }

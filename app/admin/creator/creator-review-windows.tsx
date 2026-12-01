@@ -58,7 +58,7 @@ export default function CreatorReviewWindows({
   }
 
   return (
-    <details className="mt-5 rounded-2xl border border-[#dce4d9] bg-white p-4">
+    <details className="cl-box cl-review-windows">
       <summary className="cursor-pointer font-semibold">
         Thời hạn xét duyệt Creator
       </summary>
@@ -73,7 +73,7 @@ export default function CreatorReviewWindows({
         </p>
       ) : (
         <form className="mt-4 space-y-3" onSubmit={save}>
-          <p className="text-sm text-[#52645a]">
+          <p className="text-sm">
             Nhập số ngày làm việc dự kiến hiển thị cho Creator. Có thể để trống
             từng mục.
           </p>
@@ -90,7 +90,7 @@ export default function CreatorReviewWindows({
                 step={1}
                 value={applicationDays}
                 onChange={(event) => setApplicationDays(event.target.value)}
-                className="rounded-lg border border-[#dce4d9] px-3 py-2"
+                className="cl-control"
               />
             </label>
             <label className="grid gap-1 text-sm font-medium">
@@ -102,13 +102,10 @@ export default function CreatorReviewWindows({
                 step={1}
                 value={draftDays}
                 onChange={(event) => setDraftDays(event.target.value)}
-                className="rounded-lg border border-[#dce4d9] px-3 py-2"
+                className="cl-control"
               />
             </label>
-            <button
-              type="submit"
-              className="rounded-full bg-[#245c45] px-4 py-2 font-semibold text-white disabled:opacity-50"
-            >
+            <button type="submit" className="cl-button" data-primary="true">
               {busy ? "Đang lưu…" : "Lưu thời hạn"}
             </button>
           </fieldset>

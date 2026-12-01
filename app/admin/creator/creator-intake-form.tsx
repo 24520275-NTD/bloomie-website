@@ -1,5 +1,7 @@
 "use client";
 
+import { AdminSelect } from "./admin-ui";
+
 import { useState, type FormEvent } from "react";
 import type { createClient } from "../../lib/supabase-browser";
 
@@ -30,8 +32,7 @@ const fields = [
   },
 ] as const;
 
-const inputClass =
-  "w-full rounded-xl border border-green-200 bg-white px-3 py-2";
+const inputClass = "cl-control";
 
 export default function CreatorIntakeForm({
   supabase,
@@ -105,17 +106,14 @@ export default function CreatorIntakeForm({
 
   return (
     <details className="group relative shrink-0">
-      <summary className="w-fit cursor-pointer list-none rounded-full bg-[#245c45] px-5 py-2.5 text-sm font-semibold text-white hover:bg-[#1c4b38] [&::-webkit-details-marker]:hidden">
+      <summary className="cl-button cl-intake-trigger" data-primary="true">
         <span className="mr-1.5" aria-hidden="true">
           +
         </span>
         Nhập hồ sơ Creator
       </summary>
 
-      <form
-        className="absolute left-0 top-full z-30 mt-2 max-h-[65vh] w-[calc(100vw_-_2rem)] max-w-2xl overflow-y-auto rounded-2xl border border-green-100 bg-white p-5 shadow-xl sm:right-0 sm:left-auto"
-        onSubmit={submit}
-      >
+      <form className="cl-intake-form" onSubmit={submit}>
         <fieldset disabled={saving} className="grid gap-4 sm:grid-cols-2">
           {fields.map(({ name, label, type, min, max }) => (
             <label key={name} className="grid gap-1 text-sm font-medium">
@@ -133,7 +131,7 @@ export default function CreatorIntakeForm({
 
           <label className="grid gap-1 text-sm font-medium">
             Nền tảng
-            <select
+            <AdminSelect
               className={inputClass}
               name="platform"
               defaultValue=""
@@ -146,7 +144,7 @@ export default function CreatorIntakeForm({
               <option>Facebook</option>
               <option>YouTube</option>
               <option>Instagram</option>
-            </select>
+            </AdminSelect>
           </label>
 
           <label className="grid gap-1 text-sm font-medium">
@@ -185,7 +183,8 @@ export default function CreatorIntakeForm({
 
           <button
             type="submit"
-            className="justify-self-start rounded-xl bg-[#286347] px-4 py-2 font-semibold text-white disabled:opacity-60"
+            className="cl-button justify-self-start"
+            data-primary="true"
           >
             {saving ? "Đang lưu…" : "Lưu hồ sơ Creator"}
           </button>
