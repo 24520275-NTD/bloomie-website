@@ -275,7 +275,13 @@ export default function CreatorAdminPage() {
           )}
         </header>
 
-        {allowed && <CreatorReviewWindows db={supabase} />}
+        {allowed && <>
+          <nav aria-label="Quản trị đơn Creator" className="mt-4 flex flex-wrap gap-3">
+            <Link href="/admin/creator/don-hang" className="rounded-full border border-[#dce4d9] bg-white px-4 py-2 font-semibold">Đơn hàng Creator</Link>
+            <Link href="/admin/creator/doi-soat" className="rounded-full border border-[#dce4d9] bg-white px-4 py-2 font-semibold">Đối soát hoa hồng</Link>
+          </nav>
+          <CreatorReviewWindows db={supabase} />
+        </>}
 
         <p role="status" className={message ? "mt-4 text-sm" : "sr-only"}>
           {message}
