@@ -1,6 +1,7 @@
 /* Creator administration tokens and shared layout */
 .creator-ledger,
-.cl-access {
+.cl-access,
+.cl-select-popup {
   --ink: #1f3d33;
   --muted: #4a5568;
   --green: #245c45;
@@ -25,6 +26,9 @@
   --font-heading: "Bricolage Grotesque Variable", Arial, sans-serif;
   --font-body: "Be Vietnam Pro", Arial, sans-serif;
   --sidebar-width: 220px;
+}
+.creator-ledger,
+.cl-access {
   color: var(--ink);
   background: var(--cream);
   font: 400 16px/1.5 var(--font-body);
@@ -211,7 +215,7 @@ button.cl-stat[aria-pressed="true"] {
   font-size: 14px;
   font-weight: 700;
 }
-.cl-field :is(input:not([type="file"]), select, textarea),
+.cl-field :is(input:not([type="file"]), textarea),
 .cl-control,
 .cl-select-control {
   width: 100%;
@@ -224,7 +228,7 @@ button.cl-stat[aria-pressed="true"] {
   color: var(--ink);
   font: 400 15px/1.4 var(--font-body);
 }
-.cl-field :is(input:not([type="file"]), select),
+.cl-field input:not([type="file"]),
 .cl-select-control {
   height: 48px;
 }
@@ -234,56 +238,95 @@ button.cl-stat[aria-pressed="true"] {
   width: 100%;
   min-width: 0;
 }
-.cl-select select {
-  appearance: none;
-  padding-inline-end: 40px;
+button.cl-select-control {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  text-align: start;
+}
+.cl-select-control > span {
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
   text-overflow: ellipsis;
 }
-.cl-select select:not(:disabled) {
-  cursor: pointer;
-}
-.cl-select-chevron {
-  position: absolute;
-  right: 12px;
-  top: 50%;
-  transform: translateY(-50%);
-  pointer-events: none;
+.cl-select-control > svg {
+  flex: none;
   color: var(--green);
 }
-.cl-select select:not(:disabled):hover {
+.cl-select-control:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+.cl-select-control:not(:disabled) {
+  cursor: pointer;
+}
+.cl-select-control:is(:hover, [data-state="open"]):not(:disabled) {
   border-color: var(--green);
+}
+.cl-select-control[data-placeholder] {
+  color: var(--muted);
+}
+.cl-select-control[aria-invalid="true"] {
+  border-color: var(--badge-red-ink);
+}
+.cl-select .cl-select-error {
+  color: var(--badge-red-ink);
+  margin-top: 4px;
 }
 .cl-field input::placeholder,
 .cl-control::placeholder {
   color: var(--muted);
   opacity: 1;
 }
-@supports (appearance: base-select) {
-  .cl-select select,
-  .cl-select select::picker(select) {
-    appearance: base-select;
-  }
-  .cl-select select::picker-icon {
-    display: none;
-  }
-  .cl-select select::picker(select) {
-    border: 1px solid var(--control-border);
-    border-radius: 16px;
-    background: var(--surface);
-    color: var(--ink);
-    padding: 4px;
-    max-inline-size: calc(100vw - 32px);
-  }
-  .cl-select option {
-    min-height: 40px;
-    padding: 8px;
-    border-radius: 8px;
-    white-space: normal;
-    overflow-wrap: anywhere;
-  }
-  .cl-select option:is(:hover, :focus-visible, :checked) {
-    background: var(--mint);
-  }
+.cl-select-popup {
+  z-index: 60;
+  width: min(max(12rem, var(--radix-select-trigger-width)), calc(100vw - 16px));
+  max-width: var(--radix-select-content-available-width);
+  max-height: var(--radix-select-content-available-height);
+  overflow: hidden;
+  background: var(--surface);
+  border: 1px solid var(--control-border);
+  border-radius: 16px;
+  color: var(--ink);
+  font: 400 15px/1.4 var(--font-body);
+  box-shadow: 0 8px 24px rgb(31 61 51 / 16%);
+}
+.cl-select-options {
+  padding: 4px;
+}
+.cl-select-option {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 40px;
+  padding: 8px;
+  border-radius: 8px;
+  cursor: default;
+  overflow-wrap: anywhere;
+}
+.cl-select-option > span:first-child {
+  min-width: 0;
+}
+.cl-select-option > span:last-child:has(svg) {
+  flex: none;
+  color: var(--green);
+}
+.cl-select-option[data-highlighted] {
+  outline: 2px solid var(--green);
+  outline-offset: -2px;
+  background: var(--mint);
+}
+.cl-select-option[data-disabled] {
+  opacity: 0.55;
+}
+.cl-select-scroll {
+  display: grid;
+  place-items: center;
+  min-height: 26px;
+  color: var(--green);
 }
 .cl-filter-actions {
   display: flex;

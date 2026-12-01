@@ -264,8 +264,8 @@ export default function CreatorOrderAdmin({ mode }: { mode: Mode }) {
                   <AdminSelect
                     value={range}
                     disabled={busy}
-                    onChange={(event) => {
-                      setRange(event.target.value);
+                    onValueChange={(value) => {
+                      setRange(value);
                       setError("");
                     }}
                   >

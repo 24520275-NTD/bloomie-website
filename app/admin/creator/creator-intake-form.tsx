@@ -132,7 +132,6 @@ export default function CreatorIntakeForm({
           <label className="grid gap-1 text-sm font-medium">
             Nền tảng
             <AdminSelect
-              className={inputClass}
               name="platform"
               defaultValue=""
               required

@@ -358,8 +358,8 @@ function CreatorAdminContent({
           Trạng thái hồ sơ
           <AdminSelect
             value={statusFilter}
-            onChange={(event) =>
-              setStatusFilter(event.target.value as typeof statusFilter)
+            onValueChange={(value) =>
+              setStatusFilter(value as typeof statusFilter)
             }
           >
             <option value="all">Tất cả trạng thái</option>
@@ -375,8 +375,8 @@ function CreatorAdminContent({
           <AdminSelect
             value={progressFilter}
             disabled={!progressReady}
-            onChange={(event) =>
-              setProgressFilter(event.target.value as typeof progressFilter)
+            onValueChange={(value) =>
+              setProgressFilter(value as typeof progressFilter)
             }
           >
             <option value="all">Tất cả tiến độ</option>
@@ -390,8 +390,8 @@ function CreatorAdminContent({
           <AdminSelect
             value={sortOrder}
             disabled={!progressReady}
-            onChange={(event) =>
-              setSortOrder(event.target.value as typeof sortOrder)
+            onValueChange={(value) =>
+              setSortOrder(value as typeof sortOrder)
             }
           >
             <option value="newest">Mới nhất</option>

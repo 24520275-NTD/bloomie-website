@@ -1,5 +1,7 @@
 "use client";
 
+import { AdminSelect } from "./admin-ui";
+
 import { useEffect, useState, type SubmitEvent } from "react";
 import type { createClient } from "../../lib/supabase-browser";
 
@@ -145,11 +147,11 @@ export default function CreatorEvidenceLinks({
             </label>
             <label className="grid gap-1 text-sm">
               Loại minh chứng
-              <select name="category" className={inputClass}>
+              <AdminSelect name="category">
                 {Object.entries(categories).map(([value, label]) => (
                   <option key={value} value={value}>{label}</option>
                 ))}
-              </select>
+              </AdminSelect>
             </label>
             <label className="grid gap-1 text-sm sm:col-span-2">
               Đường dẫn HTTPS
@@ -179,16 +181,15 @@ export default function CreatorEvidenceLinks({
           </p>
           <label className="flex flex-wrap items-center gap-2 text-sm">
             Trạng thái xác minh
-            <select
-              className="rounded-lg border p-1"
+            <AdminSelect
               value={link.verification_status}
               disabled={busy}
-              onChange={(event) => void saveStatus(link.id, event.target.value)}
+              onValueChange={(value) => void saveStatus(link.id, value)}
             >
               {Object.entries(statuses).map(([value, label]) => (
                 <option key={value} value={value}>{label}</option>
               ))}
-            </select>
+            </AdminSelect>
           </label>
         </article>
       ))}

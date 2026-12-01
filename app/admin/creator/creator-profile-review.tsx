@@ -1,5 +1,7 @@
 "use client";
 
+import { AdminSelect } from "./admin-ui";
+
 import { useEffect, useState, type FormEvent } from "react";
 import CreatorEvidence from "../../components/creator-evidence";
 import type { createClient } from "../../lib/supabase-browser";
@@ -213,8 +215,7 @@ export default function CreatorProfileReview({
                   }}>
                   <label className="flex flex-wrap items-center gap-2">
                     Trạng thái xác minh
-                    <select
-                      className="rounded-md border border-green-200 bg-white p-1"
+                    <AdminSelect
                       name="status"
                       defaultValue={reviews[objectId]?.status ?? "pending"}
                       disabled={!ready || busy}
@@ -222,7 +223,7 @@ export default function CreatorProfileReview({
                       <option value="pending">Chưa xác minh</option>
                       <option value="verified">Đã xác minh</option>
                       <option value="rejected">Không đạt</option>
-                    </select>
+                    </AdminSelect>
                   </label>
                   <label className="grid gap-1">Lý do nếu minh chứng không hợp lệ
                     <input name="reason" maxLength={1000} className="rounded-md border border-green-200 p-2" defaultValue={reviews[objectId]?.reason ?? ""} disabled={!ready || busy} />

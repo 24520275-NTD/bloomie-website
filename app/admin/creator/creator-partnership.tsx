@@ -1,5 +1,7 @@
 "use client";
 
+import { AdminSelect } from "./admin-ui";
+
 import { useEffect, useState, type FormEvent } from "react";
 import type { createClient } from "../../lib/supabase-browser";
 
@@ -54,11 +56,11 @@ function DraftReview({
       </a>
       <label className="grid gap-1">
         Trạng thái
-        <select name="status" defaultValue={draft.status} className={input}>
+        <AdminSelect name="status" defaultValue={draft.status}>
           <option value="pending">Chờ duyệt</option>
           <option value="approved">Đã duyệt</option>
           <option value="changes_requested">Cần chỉnh sửa</option>
-        </select>
+        </AdminSelect>
       </label>
       <label className="grid gap-1">
         Phản hồi cho Creator

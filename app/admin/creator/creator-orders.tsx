@@ -66,7 +66,7 @@ function StatusFilter({
       {title}
       <AdminSelect
         value={value}
-        onChange={(event) => onChange(event.target.value)}
+        onValueChange={onChange}
       >
         <option value="">Tất cả</option>
         {Object.entries(labels).map(([key, label]) => (
@@ -538,8 +538,8 @@ function OrderDetail({
               <AdminSelect
                 required
                 value={action}
-                onChange={(event) =>
-                  setAction(event.target.value as Action | "")
+                onValueChange={(value) =>
+                  setAction(value as Action | "")
                 }
               >
                 <option value="">Chọn thao tác</option>

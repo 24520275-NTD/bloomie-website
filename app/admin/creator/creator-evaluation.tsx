@@ -148,8 +148,7 @@ export default function CreatorEvaluation({
                 {id}. {label}
                 <AdminSelect
                   value={scores[id] ?? ""}
-                  onChange={({ target }) => {
-                    const value = target.value;
+                  onValueChange={(value) => {
                     setMessage("");
                     setScores((previous) => {
                       const next = { ...previous };

@@ -1,5 +1,7 @@
 "use client";
 
+import { AdminSelect } from "./admin-ui";
+
 import { useEffect, useState, type SubmitEvent } from "react";
 import type { createClient } from "../../lib/supabase-browser";
 
@@ -186,12 +188,12 @@ export default function CreatorCollaborations({
 
             <label className="grid gap-1 text-sm">
               Trạng thái
-              <select className={inputClass} name="status"
+              <AdminSelect name="status"
                 defaultValue={editing?.status ?? "planned"}>
                 {Object.entries(statuses).map(([value, label]) => (
                   <option key={value} value={value}>{label}</option>
                 ))}
-              </select>
+              </AdminSelect>
             </label>
 
             <label className="grid gap-1 text-sm">
