@@ -13,6 +13,7 @@ import {
   type BadgeTone,
 } from "./admin-ui";
 import { useEffect, useState } from "react";
+import { profileCode } from "../../creator/dang-ky/creator-fields";
 import { createClient } from "../../lib/supabase-browser";
 import CreatorEvaluation from "./creator-evaluation";
 import CreatorIntakeForm from "./creator-intake-form";
@@ -96,6 +97,7 @@ function CreatorAdminContent({
     const matchesStatus =
       statusFilter === "all" || item.status === statusFilter;
     const matchesSearch = [
+      profileCode(item.id),
       item.full_name,
       item.channel_name,
       item.platform,
@@ -349,7 +351,7 @@ function CreatorAdminContent({
           Tìm hồ sơ Creator
           <input
             type="search"
-            placeholder="Tên, kênh, nền tảng hoặc lĩnh vực…"
+            placeholder="Mã hồ sơ, tên, kênh, nền tảng hoặc lĩnh vực"
             value={search}
             onChange={(event) => setSearch(event.target.value)}
           />
@@ -437,6 +439,7 @@ function CreatorAdminContent({
                   <p className="wrap-break-word">
                     {item.channel_name} · {item.platform}
                   </p>
+                  <p className="text-sm">Mã hồ sơ {profileCode(item.id)}</p>
                 </div>
               </div>
 
