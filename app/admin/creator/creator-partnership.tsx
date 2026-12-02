@@ -166,6 +166,9 @@ export default function CreatorPartnership({
               className={input}
               placeholder="Ví dụ COLAN"
             />
+            <span className="text-sm font-normal text-[#4a5568]">
+              Bloomie tự cấp mã khi duyệt hồ sơ. Để trống khi lưu sẽ giữ mã đã có của hồ sơ được duyệt.
+            </span>
           </label>
           <div className="grid gap-3 sm:grid-cols-2">
             <label className="grid gap-1">
