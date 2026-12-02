@@ -116,7 +116,7 @@ export default function CreatorOrders({
     (row) =>
       (!query ||
         [row.order_code, row.creator_code, row.channel_name].some((value) =>
-          value.toLocaleLowerCase("vi").includes(query),
+          value?.toLocaleLowerCase("vi").includes(query),
         )) &&
       (!orderFilter || row.fulfillment === orderFilter) &&
       (!paymentFilter || row.payment_state === paymentFilter) &&
@@ -140,9 +140,13 @@ export default function CreatorOrders({
             <Clock3 size={16} className="shrink-0 mt-0.5" />
             <span>
               <strong>Vừa ghi nhận:</strong> đơn #{newest.order_code} lúc{" "}
-              {date(newest.created_at)} · mã{" "}
-              <strong>{newest.creator_code}</strong> · {money(newest.total_vnd)}{" "}
-              · {commission[newest.commission_state].toLowerCase()}.
+              {date(newest.created_at)}
+              {newest.creator_code && (
+                <> · mã <strong>{newest.creator_code}</strong></>
+              )}
+              {" · "}{money(newest.total_vnd)}
+              {newest.commission_state &&
+                " · " + commission[newest.commission_state].toLowerCase()}.
             </span>
           </p>
           <button
@@ -211,14 +215,14 @@ export default function CreatorOrders({
           className="cl-scroll"
           role="region"
           tabIndex={0}
-          aria-label="Sổ đơn từ Creator"
+          aria-label="Sổ ghi nhận đơn hàng"
         >
           <table className="min-w-[910px]">
             <thead>
               <tr>
                 {[
                   "Đơn hàng",
-                  "Creator giới thiệu",
+                  "Mã Creator giới thiệu",
                   "Doanh thu thuần",
                   "Thanh toán",
                   "Trạng thái đơn",
@@ -248,21 +252,23 @@ export default function CreatorOrders({
                       <small>Đặt {date(row.created_at)}</small>
                     </td>
                     <td>
-                      <strong className="wrap-break-word">
-                        {row.creator_code}
-                      </strong>{" "}
-                      <StatusBadge
-                        tone={
-                          row.referral_source === "link" ? "purple" : "blue"
-                        }
-                      >
-                        {row.referral_source === "link"
-                          ? "Link"
-                          : row.referral_source === "code"
-                            ? "Mã"
-                            : "Dữ liệu cũ"}
-                      </StatusBadge>
-                      <small>{row.channel_name}</small>
+                      {row.creator_code && (
+                        <>
+                          <strong className="wrap-break-word">
+                            {row.creator_code}
+                          </strong>{" "}
+                          <StatusBadge
+                            tone={row.referral_source === "link" ? "purple" : "blue"}
+                          >
+                            {row.referral_source === "link"
+                              ? "Link"
+                              : row.referral_source === "code"
+                                ? "Mã"
+                                : "Dữ liệu cũ"}
+                          </StatusBadge>
+                          <small>{row.channel_name}</small>
+                        </>
+                      )}
                     </td>
                     <td className="cl-num">{money(row.total_vnd)}</td>
                     <td>
@@ -291,18 +297,18 @@ export default function CreatorOrders({
                       <small>{help}</small>
                     </td>
                     <td className="cl-num">
-                      <strong>
-                        {money(
-                          row.commission_state === "void" ? 0 : row.estimated,
-                        )}
-                      </strong>
-                      <div className="mt-1">
-                        <StatusBadge
-                          tone={commissionTone[row.commission_state]}
-                        >
-                          {commission[row.commission_state]}
-                        </StatusBadge>
-                      </div>
+                      {row.commission_state && (
+                        <>
+                          <strong>
+                            {money(row.commission_state === "void" ? 0 : row.estimated)}
+                          </strong>
+                          <div className="mt-1">
+                            <StatusBadge tone={commissionTone[row.commission_state]}>
+                              {commission[row.commission_state]}
+                            </StatusBadge>
+                          </div>
+                        </>
+                      )}
                     </td>
                   </tr>
                 );
@@ -364,8 +370,11 @@ function OrderDetail({
         ? "Khách nhập mã ở bước đặt hàng"
         : "Đã gắn Creator trước khi lưu nguồn giới thiệu";
   const fields = [
-    ["Creator giới thiệu", row.creator_code + " · " + row.channel_name],
-    ["Cách ghi nhận", referral],
+    [
+      "Mã Creator giới thiệu",
+      [row.creator_code, row.channel_name].filter(Boolean).join(" · "),
+    ],
+    ["Cách ghi nhận", row.application_id ? referral : "Mua trực tiếp"],
     ["Thanh toán", methods[row.payment_method]],
     ["Trạng thái thanh toán", payment[row.payment_state]],
     [
@@ -376,15 +385,19 @@ function OrderDetail({
           money(Math.max(0, itemTotal - row.total_vnd))
         : "Chưa có chi tiết",
     ],
-    ["Doanh thu thuần (tính hoa hồng)", money(row.total_vnd)],
+    [
+      row.application_id ? "Doanh thu thuần (tính hoa hồng)" : "Doanh thu thuần",
+      money(row.total_vnd),
+    ],
     ["Hạn đổi trả", [deadline, help].filter(Boolean).join(" · ")],
     [
       row.rate_bps == null
         ? "Hoa hồng"
         : `Hoa hồng (${rate(row.rate_bps / 100)})`,
-      money(row.commission_state === "void" ? 0 : row.estimated) +
-        " · " +
-        commission[row.commission_state],
+      row.commission_state
+        ? money(row.commission_state === "void" ? 0 : row.estimated) +
+          " · " + commission[row.commission_state]
+        : "",
     ],
   ];
   const timeline = [
@@ -396,8 +409,11 @@ function OrderDetail({
           },
         ]
       : []),
-    { title: "Đặt hàng và ghi nhận Creator", at: row.created_at },
-    ...(row.paid_at && row.payment_method === "bank"
+    {
+      title: row.application_id ? "Đặt hàng và ghi nhận Creator" : "Đặt hàng",
+      at: row.created_at,
+    },
+    ...(row.paid_at && (row.payment_method === "bank" || !row.application_id)
       ? [{ title: "Hệ thống ghi nhận thanh toán", at: row.paid_at }]
       : []),
     ...events.map((event) => ({
@@ -453,9 +469,11 @@ function OrderDetail({
           <StatusBadge tone={paymentTone[row.payment_state]}>
             {payment[row.payment_state]}
           </StatusBadge>
-          <StatusBadge tone={commissionTone[row.commission_state]}>
-            Hoa hồng: {commission[row.commission_state]}
-          </StatusBadge>
+          {row.commission_state && (
+            <StatusBadge tone={commissionTone[row.commission_state]}>
+              Hoa hồng: {commission[row.commission_state]}
+            </StatusBadge>
+          )}
         </div>
       </header>
       <div className="cl-detail-grid">
@@ -468,10 +486,12 @@ function OrderDetail({
               </div>
             ))}
           </dl>
-          <p className="cl-note">
-            <strong>Vì sao ghi nhận cho Creator này:</strong> {referral} ·{" "}
-            {row.creator_code}.
-          </p>
+          {row.creator_code && (
+            <p className="cl-note">
+              <strong>Vì sao ghi nhận cho Creator này:</strong> {referral} ·{" "}
+              {row.creator_code}.
+            </p>
+          )}
           <small className="mt-3">
             Người mua: {row.buyer} · {row.buyer_phone}
           </small>
@@ -512,7 +532,7 @@ function OrderDetail({
                 </div>
               </li>
             )}
-            {!row.commission_paid_at && row.commission_state !== "void" && (
+            {row.settlement_month && !row.commission_paid_at && row.commission_state !== "void" && (
               <li data-future="true">
                 <div>
                   <strong>

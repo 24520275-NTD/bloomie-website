@@ -42,8 +42,10 @@ export default function CreatorOrderAdmin({ mode }: { mode: Mode }) {
   const [refresh, setRefresh] = useState(0);
   const [busy, setBusy] = useState(false);
   const inFlight = useRef(false);
-  const selectedMonth = mode === "orders" && range === "recent" ? "" : month;
+  const selectedMonth = mode === "orders" && range !== "month" ? "" : month;
   const databaseMonth = selectedMonth ? selectedMonth + "-01" : null;
+  const allTime = mode === "orders" && range === "all";
+  const ledgerPeriod = allTime ? "all" : selectedMonth;
 
   useEffect(() => {
     if (!db) return;
@@ -95,12 +97,14 @@ export default function CreatorOrderAdmin({ mode }: { mode: Mode }) {
         const { data, error } =
           mode === "settings"
             ? await db.rpc("admin_get_creator_order_settings")
-            : await db.rpc(
-                mode === "settlement"
-                  ? "admin_creator_settlement"
-                  : "admin_creator_orders",
-                { p_month: databaseMonth },
-              );
+            : mode === "settlement"
+              ? await db.rpc("admin_creator_settlement", {
+                  p_month: databaseMonth,
+                })
+              : await db.rpc("admin_order_ledger_list", {
+                  p_month: databaseMonth,
+                  p_all_time: allTime,
+                });
         if (!active) return;
         if (error || !data) throw error;
         setError("");
@@ -110,7 +114,7 @@ export default function CreatorOrderAdmin({ mode }: { mode: Mode }) {
         else
           setLedger({
             data: mode === "settings" ? { rows: [], return_days: data } : data,
-            month: selectedMonth,
+            month: ledgerPeriod,
             at,
           });
       } catch {
@@ -124,14 +128,16 @@ export default function CreatorOrderAdmin({ mode }: { mode: Mode }) {
     return () => {
       active = false;
     };
-  }, [access, databaseMonth, db, mode, refresh, selectedMonth]);
+  }, [
+    access, allTime, databaseMonth, db, ledgerPeriod, mode, refresh, selectedMonth,
+  ]);
 
   useEffect(() => {
     if (!db || access !== "allowed" || mode !== "orders" || !selected) return;
     let active = true;
     const load = async () => {
       try {
-        const { data, error } = await db.rpc("admin_creator_order_detail", {
+        const { data, error } = await db.rpc("admin_order_ledger_detail", {
           p_order: selected,
         });
         if (!active) return;
@@ -208,7 +214,7 @@ export default function CreatorOrderAdmin({ mode }: { mode: Mode }) {
     );
   }
 
-  const currentLedger = ledger?.month === selectedMonth ? ledger : null;
+  const currentLedger = ledger?.month === ledgerPeriod ? ledger : null;
   const currentSettlement =
     settlement?.month === selectedMonth ? settlement : null;
   const loaded = mode === "settlement" ? currentSettlement : currentLedger;
@@ -238,7 +244,7 @@ export default function CreatorOrderAdmin({ mode }: { mode: Mode }) {
       <AdminPageHeader
         title={
           mode === "orders"
-            ? "Sổ ghi nhận đơn từ Creator"
+            ? "Sổ ghi nhận đơn hàng"
             : mode === "settlement"
               ? "Đối soát tháng " + monthLabel(month)
               : "Cấu hình đơn Creator"
@@ -246,7 +252,7 @@ export default function CreatorOrderAdmin({ mode }: { mode: Mode }) {
         description={
           <>
             {mode === "orders"
-              ? "Đơn đặt qua mã hoặc link Creator được ghi nhận tự động."
+              ? "Theo dõi đơn mua trực tiếp và đơn qua mã hoặc link Creator."
               : mode === "settlement"
                 ? "Tổng hợp hoa hồng theo Creator. Chốt kỳ để khóa số liệu."
                 : "Thiết lập số ngày đổi trả dùng khi duyệt hoa hồng."}
@@ -271,6 +277,7 @@ export default function CreatorOrderAdmin({ mode }: { mode: Mode }) {
                   >
                     <option value="recent">30 ngày gần nhất</option>
                     <option value="month">Theo tháng</option>
+                    <option value="all">Mọi thời gian</option>
                   </AdminSelect>
                 </label>
               )}

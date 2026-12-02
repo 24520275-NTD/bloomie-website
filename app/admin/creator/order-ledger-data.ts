@@ -4,17 +4,17 @@ export type LedgerRow = {
   created_at: string;
   paid_at: string | null;
   total_vnd: number;
-  application_id: string;
-  channel_name: string;
-  creator_code: string;
+  application_id: string | null;
+  channel_name: string | null;
+  creator_code: string | null;
   referral_source: "code" | "link" | null;
   clicked_at: string | null;
   rate_bps: number | null;
-  return_days: number;
+  return_days: number | null;
   return_until: string | null;
   shipped_at: string | null;
   delivered_at: string | null;
-  settlement_month: string;
+  settlement_month: string | null;
   locked_month: string | null;
   commission_paid_at: string | null;
   flag_review: "allowed" | "excluded" | null;
@@ -23,7 +23,7 @@ export type LedgerRow = {
   payment_state: keyof typeof payment;
   payment_method: keyof typeof methods;
   estimated: number | null;
-  commission_state: keyof typeof commission;
+  commission_state: keyof typeof commission | null;
   buyer: string;
   buyer_phone: string;
 };
@@ -138,6 +138,7 @@ export const rate = (n: number) =>
   n.toLocaleString("vi-VN", { maximumFractionDigits: 2 }) + "%";
 
 export function returnWindow(row: LedgerRow, now: number) {
+  if (row.return_days == null) return ["", ""];
   if (row.fulfillment === "cancelled") return ["Không áp dụng", ""];
   if (!row.return_until)
     return ["Chưa bắt đầu", `Tính ${row.return_days} ngày từ lúc giao`];
@@ -157,6 +158,7 @@ export function returnWindow(row: LedgerRow, now: number) {
 }
 
 export function orderActions(row: LedgerRow): Action[] {
+  if (!row.application_id) return [];
   const available: Action[] = [];
   if (!row.locked_month) {
     if (row.fulfillment === "pending") available.push("ship");
