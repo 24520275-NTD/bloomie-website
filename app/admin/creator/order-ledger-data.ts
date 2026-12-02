@@ -34,6 +34,17 @@ export type LedgerDetail = {
   events: { at: string; event: string; note: string }[];
 };
 
+export type SettlementOrder = Pick<
+  LedgerRow,
+  | "id"
+  | "order_code"
+  | "created_at"
+  | "creator_code"
+  | "total_vnd"
+  | "payment_state"
+  | "fulfillment"
+>;
+
 export type SettlementLine = {
   application_id: string;
   code: string;

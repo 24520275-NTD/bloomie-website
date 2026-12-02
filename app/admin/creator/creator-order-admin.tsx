@@ -13,6 +13,7 @@ import {
   type LedgerDetail,
   type LedgerRow,
   type Settlement,
+  type SettlementOrder,
 } from "./order-ledger-data";
 import AdminLayout from "./admin-layout";
 import { AdminPageHeader, AdminSelect } from "./admin-ui";
@@ -29,7 +30,9 @@ export default function CreatorOrderAdmin({ mode }: { mode: Mode }) {
   const [month, setMonth] = useState(monthNow);
   const [range, setRange] = useState("recent");
   const [ledger, setLedger] = useState<Result<Ledger> | null>(null);
-  const [settlement, setSettlement] = useState<Result<Settlement> | null>(null);
+  const [settlement, setSettlement] = useState<
+    Result<{ commissions: Settlement; orders: SettlementOrder[] }> | null
+  >(null);
   const [selected, setSelected] = useState(() => {
     if (mode !== "orders" || typeof window === "undefined") return "";
     const id = new URLSearchParams(window.location.search).get("order") ?? "";
@@ -94,29 +97,45 @@ export default function CreatorOrderAdmin({ mode }: { mode: Mode }) {
     let active = true;
     const load = async () => {
       try {
+        if (mode === "settlement") {
+          const [commissions, orders] = await Promise.all([
+            db.rpc("admin_creator_settlement", { p_month: databaseMonth }),
+            db.rpc("admin_order_ledger_list", {
+              p_month: databaseMonth,
+              p_all_time: false,
+            }),
+          ]);
+          if (!active) return;
+          if (
+            commissions.error || orders.error || !commissions.data || !orders.data
+          ) {
+            throw commissions.error ?? orders.error ?? new Error();
+          }
+          setError("");
+          setSettlement({
+            data: { commissions: commissions.data, orders: orders.data.rows },
+            month: selectedMonth,
+            at: new Date().toISOString(),
+          });
+          return;
+        }
+
         const { data, error } =
           mode === "settings"
             ? await db.rpc("admin_get_creator_order_settings")
-            : mode === "settlement"
-              ? await db.rpc("admin_creator_settlement", {
-                  p_month: databaseMonth,
-                })
-              : await db.rpc("admin_order_ledger_list", {
-                  p_month: databaseMonth,
-                  p_all_time: allTime,
-                });
+            : await db.rpc("admin_order_ledger_list", {
+                p_month: databaseMonth,
+                p_all_time: allTime,
+              });
         if (!active) return;
         if (error || !data) throw error;
         setError("");
         const at = new Date().toISOString();
-        if (mode === "settlement")
-          setSettlement({ data, month: selectedMonth, at });
-        else
-          setLedger({
-            data: mode === "settings" ? { rows: [], return_days: data } : data,
-            month: ledgerPeriod,
-            at,
-          });
+        setLedger({
+          data: mode === "settings" ? { rows: [], return_days: data } : data,
+          month: ledgerPeriod,
+          at,
+        });
       } catch {
         if (active)
           setError(
@@ -254,7 +273,7 @@ export default function CreatorOrderAdmin({ mode }: { mode: Mode }) {
             {mode === "orders"
               ? "Theo dõi đơn mua trực tiếp và đơn qua mã hoặc link Creator."
               : mode === "settlement"
-                ? "Tổng hợp hoa hồng theo Creator. Chốt kỳ để khóa số liệu."
+                ? "Theo dõi tất cả đơn website trong tháng và đối soát hoa hồng Creator."
                 : "Thiết lập số ngày đổi trả dùng khi duyệt hoa hồng."}
             {mode === "orders" && currentLedger && (
               <> Cập nhật lúc {date(currentLedger.at)}.</>
@@ -346,7 +365,8 @@ export default function CreatorOrderAdmin({ mode }: { mode: Mode }) {
       {mode === "settlement" && currentSettlement && (
         <CreatorSettlement
           key={month}
-          data={currentSettlement.data}
+          data={currentSettlement.data.commissions}
+          orders={currentSettlement.data.orders}
           month={month}
           busy={busy}
           canClose={month < monthNow()}

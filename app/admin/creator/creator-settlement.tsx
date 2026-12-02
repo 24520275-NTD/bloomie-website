@@ -8,13 +8,16 @@ import { DataCard, EmptyState, StatusBadge } from "./admin-ui";
 import { downloadCsv, parseMarketCsv } from "./order-ledger-csv";
 import {
   date,
+  fulfillment,
   money,
   monthLabel,
+  payment,
   rate,
   type Market,
   type MarketRow,
   type Settlement,
   type SettlementLine,
+  type SettlementOrder,
 } from "./order-ledger-data";
 
 const columns = [
@@ -30,6 +33,14 @@ const columns = [
   "Khấu trừ",
   "Tổng phải trả",
   "Thanh toán",
+];
+const orderColumns = [
+  "Mã đơn",
+  "Ngày đặt",
+  "Mã Creator giới thiệu",
+  "Giá trị đơn",
+  "Thanh toán",
+  "Trạng thái đơn",
 ];
 const marketNames = { tiktok: "TikTok Shop", shopee: "Shopee" };
 const stats = [
@@ -48,6 +59,7 @@ const conversion = (eligible: number, clicks: number) =>
 
 export default function CreatorSettlement({
   data,
+  orders,
   month,
   busy,
   canClose,
@@ -58,6 +70,7 @@ export default function CreatorSettlement({
   onImport,
 }: {
   data: Settlement;
+  orders: SettlementOrder[];
   month: string;
   busy: boolean;
   canClose: boolean;
@@ -145,7 +158,7 @@ export default function CreatorSettlement({
             onClick={exportReport}
             disabled={!data.lines.length}
           >
-            <Download size={16} /> Xuất CSV
+            <Download size={16} /> Xuất CSV hoa hồng
           </button>
           {!data.closed_at && (
             <button
@@ -172,7 +185,7 @@ export default function CreatorSettlement({
           ? `Kỳ đã chốt lúc ${date(data.closed_at)}. Khoản trả hàng sau khi chốt được ghi nhận để khấu trừ kỳ sau.`
           : !canClose
             ? "Có thể chốt kỳ sau khi kết thúc tháng."
-            : "Khi chốt kỳ, tổng doanh thu và hoa hồng được khóa."}
+            : "Khi chốt kỳ, số liệu dùng để tính hoa hồng Creator được khóa."}
       </p>
       {!data.closed_at && work > 0 && (
         <DataCard className="space-y-3">
@@ -241,6 +254,71 @@ export default function CreatorSettlement({
           )}
         </DataCard>
       )}
+      <DataCard>
+        <div className="cl-between">
+          <h2>Đơn website trong tháng · {count(orders.length)} đơn</h2>
+          <button
+            type="button"
+            className="cl-button"
+            disabled={!orders.length}
+            onClick={() =>
+              downloadCsv(
+                `bloomie-don-website-${month}.csv`,
+                orderColumns,
+                orders.map((row) => [
+                  row.order_code,
+                  date(row.created_at),
+                  row.creator_code ?? "",
+                  row.total_vnd,
+                  payment[row.payment_state],
+                  fulfillment[row.fulfillment],
+                ]),
+              )
+            }
+          >
+            <Download size={16} /> Xuất CSV đơn website
+          </button>
+        </div>
+        <div
+          className="cl-scroll mt-2"
+          role="region"
+          tabIndex={0}
+          aria-label="Đơn website trong tháng"
+        >
+          <table className="min-w-[720px]">
+            <thead>
+              <tr>
+                {orderColumns.map((label) => (
+                  <th scope="col" key={label}>
+                    {label}
+                  </th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {orders.map((row) => (
+                <tr key={row.id}>
+                  <td>
+                    <Link className="cl-link" href={orderHref(row.id)}>
+                      #{row.order_code}
+                    </Link>
+                  </td>
+                  <td>{date(row.created_at)}</td>
+                  <td>{row.creator_code}</td>
+                  <td className="cl-num">{money(row.total_vnd)}</td>
+                  <td>{payment[row.payment_state]}</td>
+                  <td>{fulfillment[row.fulfillment]}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        {!orders.length && (
+          <EmptyState>
+            <p>Chưa có đơn website trong tháng này.</p>
+          </EmptyState>
+        )}
+      </DataCard>
       <DataCard>
         <div className="cl-between">
           <h2>Website · hoa hồng Bloomie trả</h2>
@@ -338,7 +416,7 @@ export default function CreatorSettlement({
         </div>
         {!data.lines.length && (
           <EmptyState>
-            <p>Chưa có dữ liệu đối soát trong tháng.</p>
+            <p>Chưa có dữ liệu hoa hồng Creator trong tháng.</p>
           </EmptyState>
         )}
         <small className="mt-2">
