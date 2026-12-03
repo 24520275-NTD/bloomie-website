@@ -423,8 +423,7 @@ export default function OrderDetail({ id, productImages, showCompletion }: {
 
                 {pending && (
                   <p className="mt-5 rounded-2xl bg-white p-4 text-sm leading-6">
-                    Ví giả lập đã ngừng hỗ trợ. Để đổi phương thức thanh toán,
-                    hãy hủy và đặt lại đơn. Nếu không hủy được, bạn hãy liên hệ Bloomie.
+                    Đơn này đang chờ thanh toán. Vui lòng liên hệ Bloomie để được hỗ trợ.
                   </p>
                 )}
 
