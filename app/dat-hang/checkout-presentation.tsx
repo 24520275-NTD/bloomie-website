@@ -8,9 +8,9 @@ import {
   orderSummaryClass,
 } from "../components/order-layout";
 
-export type PaymentMethod = "wallet" | "cod" | "vnpay_demo";
+export type PaymentMethod = "cod" | "vnpay_demo";
 
-export function CheckoutHeading({ orderId, hasItems = false, paymentMethod = "wallet" }: {
+export function CheckoutHeading({ orderId, hasItems = false, paymentMethod }: {
   orderId?: string;
   hasItems?: boolean;
   paymentMethod?: PaymentMethod;
@@ -76,9 +76,7 @@ export function CheckoutConfirmation({ orderId, message, paymentMethod }: {
         <p className="mt-3 text-sm leading-6 text-[#4A5568]">
           {paymentMethod === "cod"
             ? "Bạn đã chọn COD. Số tiền của đơn sẽ được thanh toán khi nhận hàng."
-            : paymentMethod === "vnpay_demo"
-              ? "Mở chi tiết đơn để xem mã QR VNPay minh họa."
-              : "Bạn có thể thanh toán bằng ví giả lập Bloomie trên trang chi tiết đơn hàng."}
+            : "Mở chi tiết đơn để xem mã QR VNPay minh họa."}
         </p>
         <Link href={`/don-hang/${orderId}`} className="bloomie-button mt-5 w-full">
           Xem chi tiết đơn hàng <ArrowRight size={16} aria-hidden="true" />

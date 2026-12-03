@@ -224,7 +224,6 @@ function OrderCompletion({ order, productImages, copied, onCopy }: {
 }
 
 const actionRpc = {
-  pay: "pay_order_with_demo_wallet",
   cancel: "cancel_pending_order",
   complete: "complete_demo_vnpay_order",
   completeCod: "complete_cod_order",
@@ -240,7 +239,6 @@ export default function OrderDetail({ id, productImages, showCompletion }: {
   const [order, setOrder] = useState<Order | null>(null);
   const [message, setMessage] = useState("Đang tải đơn hàng…");
   const [needsLogin, setNeedsLogin] = useState(false);
-  const [balance, setBalance] = useState<number | null>(null);
   const [copied, setCopied] = useState("");
   const [confirmCancel, setConfirmCancel] = useState(false);
   const [busy, setBusy] = useState<OrderAction | null>(null);
@@ -274,12 +272,6 @@ export default function OrderDetail({ id, productImages, showCompletion }: {
         if (!active) return;
         setOrder(data);
         setMessage(data ? "" : "Không tìm thấy đơn hàng trong tài khoản này.");
-
-        if (data?.status === "pending_payment") {
-          const { data: wallet, error: walletError } = await supabase
-            .from("demo_wallets").select("balance_vnd").eq("user_id", user.id).maybeSingle();
-          if (active && !walletError) setBalance(Number(wallet?.balance_vnd ?? 0));
-        }
       } catch {
         if (active) setMessage("Chưa tải được đơn hàng. Bạn thử tải lại trang nhé.");
       }
@@ -294,8 +286,8 @@ export default function OrderDetail({ id, productImages, showCompletion }: {
       ? order?.status === "pending_cod"
       : action === "complete"
       ? order?.status === "pending_vnpay_demo"
-      : order?.status === "pending_payment" || (action === "cancel" &&
-        (order?.status === "pending_cod" || order?.status === "pending_vnpay_demo"));
+      : order?.status === "pending_payment" ||
+        order?.status === "pending_cod" || order?.status === "pending_vnpay_demo";
     if (actionInProgress.current || !canSubmit) return;
     actionInProgress.current = true;
     setBusy(action);
@@ -309,8 +301,7 @@ export default function OrderDetail({ id, productImages, showCompletion }: {
         setActionError(error.code === "P0001" ? error.message : "Chưa thực hiện được. Bạn thử lại nhé.");
         return;
       }
-      if (action === "pay") setBalance(Number(data));
-      const nextStatus = action === "completeCod" ? "completed_cod" : action === "complete" ? "completed_vnpay_demo" : action === "pay" ? "paid_simulated" : "cancelled";
+      const nextStatus = action === "completeCod" ? "completed_cod" : action === "complete" ? "completed_vnpay_demo" : "cancelled";
       setOrder((current) => current && {
         ...current,
         status: nextStatus,
@@ -343,7 +334,6 @@ export default function OrderDetail({ id, productImages, showCompletion }: {
   const StatusIcon = status ? status.icon : Clock;
   const shortId = order?.id.slice(0, 8).toUpperCase();
   const subtotal = order?.order_items.reduce((sum, item) => sum + item.quantity * item.unit_price_vnd, 0);
-  const shortfall = order && balance !== null ? Math.max(0, order.total_vnd - balance) : 0;
 
   if (showCompletion && (order?.status === "paid_simulated" || order?.status === "completed_vnpay_demo" || order?.status === "completed_cod")) {
     return <Storefront><OrderCompletion order={order} productImages={productImages} copied={copied} onCopy={copyOrder} /></Storefront>;
@@ -432,26 +422,10 @@ export default function OrderDetail({ id, productImages, showCompletion }: {
                 )}
 
                 {pending && (
-                  <div className="mt-5 space-y-3">
-                    <div className="flex flex-wrap items-center gap-3 rounded-2xl bg-white p-3">
-                      <span className="grid size-8 shrink-0 place-items-center rounded-lg bg-[#E8F1DD] text-[#245C45]"><Wallet size={17} aria-hidden="true" /></span>
-                      <div className="flex-1">
-                        <p className="text-xs font-semibold uppercase text-[#4A5568]">Số dư ví giả lập</p>
-                        <p className="mt-1 text-sm font-bold">{balance === null ? "Chưa xác định" : price(balance)}</p>
-                      </div>
-                      {shortfall > 0 && <span className="rounded-full bg-[#FDECE9] px-2 py-1 text-xs font-semibold text-[#A72B23]">Không đủ</span>}
-                    </div>
-                    <button disabled={busy !== null || confirmCancel} type="button" onClick={() => void submitAction("pay")} className="bloomie-button w-full disabled:opacity-60">
-                      <Wallet size={16} aria-hidden="true" /> {busy === "pay" ? "Đang thanh toán…" : "Thanh toán bằng ví giả lập"}
-                    </button>
-                    {shortfall > 0 && (
-                      <div className="rounded-2xl border border-[#F4C8C3] bg-[#FDECE9] p-3 text-sm text-[#922820]">
-                        <p className="font-bold">Số dư ví giả lập không đủ</p>
-                        <p className="mt-1 leading-relaxed">Bạn còn thiếu {price(shortfall)}. Hãy liên hệ quản trị viên để được cộng số dư thử nghiệm.</p>
-                      </div>
-                    )}
-                    <p className="text-center text-xs leading-relaxed text-[#4A5568]">Thanh toán thử nghiệm bằng ví Bloomie.</p>
-                  </div>
+                  <p className="mt-5 rounded-2xl bg-white p-4 text-sm leading-6">
+                    Ví giả lập đã ngừng hỗ trợ. Để đổi phương thức thanh toán,
+                    hãy hủy và đặt lại đơn. Nếu không hủy được, bạn hãy liên hệ Bloomie.
+                  </p>
                 )}
 
                 <div className="mt-5 space-y-2 border-t border-[#CBDCC2] pt-4">

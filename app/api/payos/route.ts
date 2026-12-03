@@ -1,6 +1,6 @@
 export async function POST() {
   return Response.json(
-    { error: "Bloomie hiện sử dụng thanh toán bằng ví giả lập." },
+    { error: "Thanh toán qua payOS hiện không khả dụng." },
     { status: 410 },
   );
 }

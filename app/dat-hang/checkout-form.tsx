@@ -86,8 +86,11 @@ export default function CheckoutForm({ products }: { products: Product[] }) {
     const fields = new FormData(event.currentTarget);
     const creatorCode = String(fields.get("creator_code") ?? "").trim();
     const referralVisit = getReferralVisit();
-    const selectedMethod = fields.get("payment_method");
-    const paymentMethod = selectedMethod === "cod" || selectedMethod === "vnpay_demo" ? selectedMethod : "wallet";
+    const paymentMethod = fields.get("payment_method");
+    if (paymentMethod !== "cod" && paymentMethod !== "vnpay_demo") {
+      setMessage("Bạn hãy chọn phương thức thanh toán.");
+      return;
+    }
     const payload = {
       p_recipient_name: String(fields.get("name") ?? "").trim(),
       p_recipient_phone: String(fields.get("phone") ?? "").trim(),
@@ -134,13 +137,13 @@ export default function CheckoutForm({ products }: { products: Product[] }) {
           })
         : await supabase.rpc("create_order", {
             ...orderRequest,
-            ...(paymentMethod === "wallet" ? {} : { p_payment_method: paymentMethod }),
+            p_payment_method: paymentMethod,
           });
 
       if (error) {
         setMessage(
-          paymentMethod !== "wallet" && error.code === "PGRST202"
-            ? "Phương thức này chưa được kích hoạt. Bạn có thể chọn ví giả lập."
+          error.code === "PGRST202"
+            ? "Phương thức này chưa được kích hoạt. Bạn hãy thử lại sau."
             : error.code === "P0001"
             ? error.message
             : "Chưa xác nhận được kết quả. Bạn có thể thử lại với thông tin hiện tại.",
@@ -304,13 +307,6 @@ export default function CheckoutForm({ products }: { products: Product[] }) {
 
             <div role="radiogroup" aria-labelledby="payment-title" className="mt-4 grid gap-3">
               <label className="flex cursor-pointer items-start gap-3 rounded-2xl border border-[#E7EDE2] px-4 py-3 has-checked:border-[#245C45] has-checked:bg-[#F7FAF4]">
-                <input type="radio" name="payment_method" value="wallet" defaultChecked className="mt-1 accent-[#245C45]" />
-                <span>
-                  <span className="flex items-center gap-2 font-bold text-[#245C45]"><Wallet size={16} aria-hidden="true" /> Ví giả lập Bloomie</span>
-                  <span className="mt-1 block text-sm leading-6 text-[#52645a]">Thanh toán bằng số dư ví giả lập trên trang chi tiết đơn hàng.</span>
-                </span>
-              </label>
-              <label className="flex cursor-pointer items-start gap-3 rounded-2xl border border-[#E7EDE2] px-4 py-3 has-checked:border-[#245C45] has-checked:bg-[#F7FAF4]">
                 <input type="radio" name="payment_method" value="vnpay_demo" className="mt-1 accent-[#245C45]" />
                 <span>
                   <span className="flex items-center gap-2 font-bold text-[#245C45]"><QrCode size={16} aria-hidden="true" /> QR VNPay (minh họa)</span>
@@ -318,7 +314,7 @@ export default function CheckoutForm({ products }: { products: Product[] }) {
                 </span>
               </label>
               <label className="flex cursor-pointer items-start gap-3 rounded-2xl border border-[#E7EDE2] px-4 py-3 has-checked:border-[#245C45] has-checked:bg-[#F7FAF4]">
-                <input type="radio" name="payment_method" value="cod" className="mt-1 accent-[#245C45]" />
+                <input type="radio" name="payment_method" value="cod" defaultChecked className="mt-1 accent-[#245C45]" />
                 <span>
                   <span className="flex items-center gap-2 font-bold text-[#245C45]"><Truck size={16} aria-hidden="true" /> Thanh toán khi nhận hàng (COD)</span>
                   <span className="mt-1 block text-sm leading-6 text-[#52645a]">Bạn trả tiền khi nhận hàng.</span>

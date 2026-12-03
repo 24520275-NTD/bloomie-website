@@ -147,7 +147,7 @@ export default async function ProductDetailPage({
 
             <p className="mt-5 flex items-start gap-2 rounded-2xl bg-[#edf4e7] px-4 py-3 text-sm leading-6 text-[#375347]">
               <Icon name="shield" className="mt-0.5 size-4 shrink-0" />
-              Bloomie sử dụng ví giả lập để thanh toán đơn hàng.
+              Bạn có thể thanh toán khi nhận hàng (COD).
             </p>
           </section>
         </div>
