@@ -4,7 +4,6 @@ export type Product = {
   image: string;
   description: string;
   price_vnd: number | null;
-  original_price_vnd: number | null;
 };
 
 export function getShortProductName(name: string) {

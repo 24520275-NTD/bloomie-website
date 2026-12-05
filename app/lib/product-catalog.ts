@@ -4,8 +4,7 @@ import { getProductGalleryImages, type Product } from "./products";
 
 async function requestProducts(url: string, key: string): Promise<Product[]> {
   const endpoint = new URL("/rest/v1/products", url);
-  const productFields = "id,name,image,description,price_vnd";
-  endpoint.searchParams.set("select", `${productFields},original_price_vnd`);
+  endpoint.searchParams.set("select", "id,name,image,description,price_vnd");
   endpoint.searchParams.set("is_active", "eq.true");
   endpoint.searchParams.set("order", "id.asc");
 
@@ -14,16 +13,7 @@ async function requestProducts(url: string, key: string): Promise<Product[]> {
     cache: "no-store",
     signal: AbortSignal.timeout(10000),
   } satisfies RequestInit;
-  let response = await fetch(endpoint, options);
-
-  // Older databases can still serve the catalog before the pricing migration.
-  if (response.status === 400) {
-    const error = await response.json().catch(() => null);
-    if (error?.code === "42703") {
-      endpoint.searchParams.set("select", productFields);
-      response = await fetch(endpoint, options);
-    }
-  }
+  const response = await fetch(endpoint, options);
 
   if (!response.ok) {
     throw new ProductResponseError("Products request failed: " + response.status);
@@ -32,7 +22,6 @@ async function requestProducts(url: string, key: string): Promise<Product[]> {
   const products: Product[] = await response.json();
   return products.map((product) => ({
     ...product,
-    original_price_vnd: product.original_price_vnd ?? null,
     image: getProductGalleryImages(product.id)[0] ?? product.image,
   }));
 }
