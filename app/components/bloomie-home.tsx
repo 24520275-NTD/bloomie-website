@@ -20,6 +20,7 @@ const heroThemes = [
 
 const productSkills = new Map([
   ["bo-oc-van", "Tập cầm, nắm và xoay."],
+  ["combo-3-bo-hoc-lieu", "Tập ghép hình, gọi tên và xoay ốc."],
   ["ghep-hinh-logic", "Tìm và ghép những hình liên quan."],
   ["the-tu-vung", "Gọi tên những điều quen thuộc."],
 ]);
@@ -43,13 +44,13 @@ async function HomeProductCards({ catalog }: { catalog: Catalog }) {
   return productError ? (
     <p role="alert" className="rounded-2xl bg-white p-4">{productError}</p>
   ) : products.length ? (
-    <div className="grid gap-5 md:grid-cols-3">
-      {products.slice(0, 3).map((product) => (
+    <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+      {products.slice(0, 4).map((product) => (
         <article key={product.id} className="relative flex min-w-0 flex-col rounded-[32px] border border-[#DCEBD3] bg-white p-3 shadow-sm">
           <FavoriteButton productId={product.id} name={getShortProductName(product.name)} className="absolute top-4 right-4 z-10 text-right" />
           <Link href={`/san-pham/${encodeURIComponent(product.id)}`} className="group block rounded-[22px] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#245c45]">
             {product.image?.startsWith("/") && !product.image.startsWith("//") && (
-              <Image src={product.image} alt="" width={640} height={640} sizes="(max-width: 767px) 90vw, (min-width: 1200px) 355px, 33vw" className="block h-auto w-full rounded-[22px]" />
+              <Image src={product.image} alt="" width={640} height={640} sizes="(max-width: 639px) 90vw, (max-width: 1023px) 45vw, (min-width: 1200px) 260px, 23vw" className="block h-auto w-full rounded-[22px]" />
             )}
             <h3 className="px-4 pt-3 font-display text-xl font-bold group-hover:underline">{getShortProductName(product.name)}</h3>
           </Link>

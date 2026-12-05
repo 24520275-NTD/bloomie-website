@@ -17,6 +17,22 @@ const productDetails: Record<string, {
   activity: string[];
   care: string;
 }> = {
+  "combo-3-bo-hoc-lieu": {
+    summary: "Combo gồm ba bộ học liệu Bloomie để ba mẹ cùng bé ghép hình, trò chuyện và luyện thao tác cầm nắm, xoay bằng hai tay.",
+    specifications: [
+      ["Thương hiệu", "Bloomie"],
+      ["Ghép hình 2 mảnh", "1 bộ Tìm Bạn Đôi để bé tìm và ghép các hình có liên quan."],
+      ["Thẻ từ vựng", "1 bộ Bé Vui Trò Chuyện để bé tập gọi tên những điều quen thuộc."],
+      ["Ốc vặn", "1 bộ Bàn Tay Khéo để bé tập cầm nắm, giữ và xoay."],
+    ],
+    description: "Ba mẹ có thể luân phiên ba bộ theo hứng thú của bé. Mỗi bộ có một hoạt động riêng để cả nhà cùng chơi và trò chuyện.",
+    activity: [
+      "Chọn một cặp hình có liên quan rồi để bé tự thử ghép hai mảnh.",
+      "Bày hai thẻ từ vựng và cùng bé gọi tên hình bé chọn.",
+      "Tìm bu lông và đai ốc cùng hình, rồi hướng dẫn bé giữ bằng một tay và xoay bằng tay còn lại.",
+    ],
+    care: "Cất từng bộ vào hộp sau khi chơi. Ba mẹ nên ngồi cùng bé khi dùng các chi tiết nhỏ.",
+  },
   "ghep-hinh-logic": {
     summary: "Bé tìm hai bức hình có liên quan rồi ghép lại với nhau, như gà con với gà mẹ hay thỏ với cà rốt. Mỗi cặp có đường cắt riêng để bé tự thử và kiểm tra.",
     specifications: [

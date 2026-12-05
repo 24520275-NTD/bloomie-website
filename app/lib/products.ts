@@ -17,6 +17,15 @@ const galleryImageCounts = new Map([
 ]);
 
 export function getProductGalleryImages(id: string) {
+  if (id === "combo-3-bo-hoc-lieu") {
+    return [
+      "/product-gallery/combo-3-bo-hoc-lieu.webp",
+      "/product-gallery/ghep-hinh-logic-1.png",
+      "/product-gallery/the-tu-vung-1.png",
+      "/product-gallery/bo-oc-van-1.png",
+    ];
+  }
+
   return Array.from({ length: galleryImageCounts.get(id) ?? 0 }, (_, index) =>
     `/product-gallery/${id}-${index + 1}.png`,
   );
