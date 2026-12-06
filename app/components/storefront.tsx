@@ -165,6 +165,7 @@ export default function Storefront({
                   {
                     label: "TikTok",
                     href: "https://www.tiktok.com/",
+                    openInNewTab: true,
                     path: "M14 3h3a4 4 0 0 0 4 4v3a7 7 0 0 1-4-1.3V16a5 5 0 1 1-5-5v3a2 2 0 1 0 2 2V3Z",
                   },
                   {
