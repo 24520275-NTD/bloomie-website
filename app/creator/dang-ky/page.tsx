@@ -81,6 +81,7 @@ export default function CreatorRegistrationPage() {
   const [failed, setFailed] = useState(false);
   const [editing, setEditing] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [confirmWithdrawal, setConfirmWithdrawal] = useState(false);
   const inFlight = useRef(false);
   const [uploading, setUploading] = useState(false);
   const [message, setMessage] = useState("");
@@ -119,6 +120,7 @@ export default function CreatorRegistrationPage() {
           .from("creator_applications")
           .select("*")
           .eq("user_id", user.id)
+          .neq("status", "withdrawn")
           .maybeSingle();
         if (result.error) throw result.error;
         if (active) {
@@ -258,6 +260,37 @@ export default function CreatorRegistrationPage() {
     }
   }
 
+  async function withdraw() {
+    if (!db || !application || inFlight.current || uploading) return;
+    inFlight.current = true;
+    setBusy(true);
+    notify("");
+    try {
+      const { error } = await db.rpc("withdraw_creator_application", {
+        p_application_id: application.id,
+      });
+      if (error) throw error;
+      setApplication(null);
+      setVideo("");
+      setEditing(false);
+      setConfirmWithdrawal(false);
+      setReceipt(false);
+      notify("Đã rút hồ sơ. Mã giới thiệu cũ ngừng hoạt động. Bạn có thể đăng ký lại.");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    } catch (error) {
+      const problem = error as { code?: string };
+      notify(
+        problem.code === "P0001"
+          ? "Hồ sơ không còn hiệu lực. Hãy tải lại trang để kiểm tra."
+          : "Chưa rút được hồ sơ. Hãy thử lại.",
+        "alert",
+      );
+    } finally {
+      inFlight.current = false;
+      setBusy(false);
+    }
+  }
+
   function findProfile(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const form = new FormData(event.currentTarget);
@@ -349,6 +382,51 @@ export default function CreatorRegistrationPage() {
                 status={application.status}
                 reviewDays={reviewWindows?.application_days}
               />
+              <div className="cr-withdraw-panel">
+                {confirmWithdrawal ? (
+                  <div id="creator-withdraw-confirm" role="group" aria-label="Xác nhận rút hồ sơ">
+                    <strong>Rút hồ sơ Creator?</strong>
+                    <p>
+                      Hồ sơ sẽ không còn hiển thị trên trang cá nhân và mã, link giới thiệu cũ ngừng hoạt động.
+                      Thông tin, minh chứng và lịch sử đơn hàng, hoa hồng cũ được giữ trong quản trị để đối soát.
+                      Bạn có thể đăng ký lại bằng tài khoản này.
+                    </p>
+                    <div className="cr-actions">
+                      <button
+                        type="button"
+                        className="cr-secondary"
+                        autoFocus
+                        disabled={busy}
+                        onClick={() => setConfirmWithdrawal(false)}
+                      >
+                        Giữ hồ sơ
+                      </button>
+                      <button
+                        type="button"
+                        className="cr-danger"
+                        disabled={busy || uploading}
+                        onClick={() => void withdraw()}
+                      >
+                        {busy ? "Đang rút hồ sơ…" : "Xác nhận rút hồ sơ"}
+                      </button>
+                    </div>
+                  </div>
+                ) : (
+                  <button
+                    type="button"
+                    className="cr-secondary cr-withdraw-trigger"
+                    aria-expanded={false}
+                    aria-controls="creator-withdraw-confirm"
+                    disabled={busy || uploading}
+                    onClick={() => {
+                      setConfirmWithdrawal(true);
+                      notify("");
+                    }}
+                  >
+                    Rút hồ sơ
+                  </button>
+                )}
+              </div>
             </section>
             {notice}
             {application.status === "approved" ? (
@@ -469,6 +547,7 @@ export default function CreatorRegistrationPage() {
                     db={db}
                     userId={user.id}
                     applicationId={application.id}
+                    applicationCreatedAt={application.created_at}
                     editable={editable}
                     video={video}
                     setVideo={setVideo}

@@ -26,6 +26,7 @@ const labels = {
   reviewing: "Đang xem xét",
   approved: "Đã duyệt",
   rejected: "Chưa được duyệt",
+  withdrawn: "Đã rút hồ sơ",
 };
 
 type Status = keyof typeof labels;
@@ -259,6 +260,7 @@ function CreatorAdminContent({
     reviewing: "blue",
     approved: "green",
     rejected: "red",
+    withdrawn: "gray",
   };
 
   const header = (
@@ -520,10 +522,10 @@ function CreatorAdminContent({
                   <AdminSelect
                     name="status"
                     defaultValue={item.status}
-                    disabled={busy}
+                    disabled={busy || item.status === "withdrawn"}
                   >
                     {Object.entries(labels).map(([value, label]) => (
-                      <option key={value} value={value}>
+                      <option key={value} value={value} disabled={value === "withdrawn"}>
                         {label}
                       </option>
                     ))}
@@ -532,7 +534,7 @@ function CreatorAdminContent({
 
                 <button
                   type="submit"
-                  disabled={busy}
+                  disabled={busy || item.status === "withdrawn"}
                   className="cl-button"
                   data-primary="true"
                 >

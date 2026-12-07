@@ -318,6 +318,35 @@
 .cr-secondary:hover {
   background: var(--mint);
 }
+.cr-withdraw-panel {
+  margin-top: 20px;
+  padding-top: 20px;
+  border-top: 1px solid var(--line);
+}
+.cr-withdraw-panel p {
+  max-width: 720px;
+  margin-top: 8px;
+  line-height: 1.6;
+}
+.cr-withdraw-trigger {
+  color: #9f3428;
+  border-color: #e8b7af;
+}
+.cr-danger {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 40px;
+  padding: 8px 17px;
+  border: 1px solid #9f3428;
+  border-radius: 999px;
+  background: #9f3428;
+  color: white;
+  font-weight: 750;
+}
+.cr-danger:hover {
+  background: #86291f;
+}
 .creator-page .cr-error {
   color: #9f3428;
   margin-top: 12px;

@@ -49,6 +49,7 @@ export default function CreatorDocuments({
   db,
   userId,
   applicationId,
+  applicationCreatedAt,
   editable,
   video,
   setVideo,
@@ -59,6 +60,7 @@ export default function CreatorDocuments({
   db: ReturnType<typeof createClient>;
   userId: string;
   applicationId: string;
+  applicationCreatedAt: string;
   editable: boolean;
   video: string;
   setVideo: (value: string) => void;
@@ -99,7 +101,9 @@ export default function CreatorDocuments({
             "Chưa tải được đầy đủ minh chứng. Bạn có thể tải lại trang.",
           );
         setFiles(
-          (storage.data ?? []).flatMap((file) =>
+          (storage.data ?? [])
+            .filter((file) => file.created_at !== null && Date.parse(file.created_at) >= Date.parse(applicationCreatedAt))
+            .flatMap((file) =>
             file.id
               ? [{ id: file.id, name: file.name, metadata: file.metadata }]
               : [],
@@ -120,7 +124,7 @@ export default function CreatorDocuments({
     return () => {
       active = false;
     };
-  }, [db, userId, applicationId]);
+  }, [db, userId, applicationId, applicationCreatedAt]);
 
   async function upload(list: FileList, category: string) {
     if (!editable || busy || loading || processing.current || !list.length)

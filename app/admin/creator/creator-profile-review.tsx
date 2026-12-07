@@ -9,10 +9,14 @@ import type { createClient } from "../../lib/supabase-browser";
 export default function CreatorProfileReview({
   applicationId,
   userId,
+  applicationCreatedAt,
+  applicationWithdrawnAt,
   supabase,
 }: {
   applicationId: string;
   userId: string | null;
+  applicationCreatedAt: string;
+  applicationWithdrawnAt?: string | null;
   supabase: ReturnType<typeof createClient>;
 }) {
   const [note, setNote] = useState("");
@@ -180,6 +184,8 @@ export default function CreatorProfileReview({
         {userId ? (
           <CreatorEvidence
             userId={userId}
+            applicationCreatedAt={applicationCreatedAt}
+            applicationWithdrawnAt={applicationWithdrawnAt}
             renderReview={(objectId) => {
               const detail = evidenceDetails[objectId];
 

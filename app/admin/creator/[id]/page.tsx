@@ -18,6 +18,9 @@ import { AdminPageHeader, DataCard } from "../admin-ui";
 type CreatorProfile = {
   id: string;
   user_id: string | null;
+  created_at: string;
+  withdrawn_at?: string | null;
+  status: string;
   full_name: string;
   channel_name: string;
   platform: string;
@@ -124,6 +127,11 @@ function CreatorProfileContent({
         description={`${currentProfile.channel_name} · ${currentProfile.platform}`}
         actions={backLink}
       />
+      {currentProfile.status === "withdrawn" && (
+        <p role="status" className="text-sm text-slate-600">
+          Creator đã rút hồ sơ này. Mã giới thiệu cũ không còn hoạt động; lịch sử đơn và hoa hồng vẫn được giữ để đối soát.
+        </p>
+      )}
 
       <div className="grid w-full min-w-0 max-w-5xl gap-4">
         <Fragment key={currentProfile.id}>
@@ -225,6 +233,8 @@ function CreatorProfileContent({
           <CreatorProfileReview
             applicationId={currentProfile.id}
             userId={currentProfile.user_id}
+            applicationCreatedAt={currentProfile.created_at}
+            applicationWithdrawnAt={currentProfile.withdrawn_at}
             supabase={supabase}
           />
           <CreatorEvidenceLinks

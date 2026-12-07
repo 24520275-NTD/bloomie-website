@@ -13,11 +13,15 @@ const extensions: Record<string, string> = {
 
 export default function CreatorEvidence({
   userId,
+  applicationCreatedAt,
+  applicationWithdrawnAt,
   canUpload = false,
   renderReview,
   onEvidenceChange,
 }: {
   userId: string;
+  applicationCreatedAt: string;
+  applicationWithdrawnAt?: string | null;
   canUpload?: boolean;
   renderReview?: (objectId: string) => ReactNode;
   onEvidenceChange?: (hasEvidence: boolean) => void;
@@ -47,7 +51,13 @@ export default function CreatorEvidence({
         if (error) throw error;
         if (active) {
           setFiles(
-            (data ?? []).flatMap((file) =>
+            (data ?? [])
+              .filter((file) => {
+                const created = Date.parse(file.created_at ?? "");
+                return created >= Date.parse(applicationCreatedAt) &&
+                  (!applicationWithdrawnAt || created < Date.parse(applicationWithdrawnAt));
+              })
+              .flatMap((file) =>
               file.id ? [{ id: file.id, name: file.name }] : [],
             ),
           );
@@ -64,7 +74,7 @@ export default function CreatorEvidence({
     return () => {
       active = false;
     };
-  }, [supabase, userId]);
+  }, [supabase, userId, applicationCreatedAt, applicationWithdrawnAt]);
 
   useEffect(() => {
     if (!loading) onEvidenceChange?.(files.length > 0);

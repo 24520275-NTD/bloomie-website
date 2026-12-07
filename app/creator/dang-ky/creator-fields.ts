@@ -43,6 +43,7 @@ export const statusLabels: Record<string, string> = {
   reviewing: "Bloomie đang xem xét",
   approved: "Đã duyệt hợp tác",
   rejected: "Chưa được duyệt",
+  withdrawn: "Đã rút hồ sơ",
 };
 
 export type Application = {
